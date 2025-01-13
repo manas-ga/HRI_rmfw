@@ -1,0 +1,88 @@
+initialize()
+{	
+	if(exists("slimgui")){
+		defineConstant("MU", 1e-6);
+		defineConstant("SEQUENCE_LENGTH", 1e+6);
+		defineConstant("SCALE", 0.05);
+		defineConstant("R", 1e-7);
+		defineConstant("END_GEN", 25000);
+		defineConstant("NE", 2500);
+		defineConstant("SAMPLE_SIZE", 500);
+                defineConstant("SHAPE", 0.3);
+                defineConstant("Set_ID", "test");
+		
+	}
+	
+	initializeSLiMModelType("WF");
+	initializeSex("A");
+	defineConstant("end_gen", END_GEN);
+	initializeMutationRate(MU);
+	initializeMutationType("m1", 0.5, "f", 0.0); // neutral
+	initializeMutationType("m2", 0.5, "g", -SCALE * SHAPE, SHAPE); // female specific
+	initializeMutationType("m3", 0.5, "g", -SCALE * SHAPE, SHAPE); // male specific
+	initializeGenomicElementType("g1", c(m1, m2, m3), c(0.0, 1.0, 1.0));
+	initializeGenomicElement(g1, 0, SEQUENCE_LENGTH - 1);
+	initializeRecombinationRate(R);
+}
+
+mutationEffect(m2)
+{
+	return 1.0;
+}
+
+mutationEffect(m3)
+{
+	return 1.0;
+}
+
+1 early()
+{
+	sim.addSubpop("p1", NE);
+}
+
+1:250000 early()
+{
+	if (sim.cycle == end_gen)
+	{
+		p1.setSubpopulationSize(SAMPLE_SIZE); // Reduce the population size to 1000
+	}
+}
+
+1:250000 late()
+{
+	if (sim.cycle < end_gen)
+	{
+		inds = sim.subpopulations.individuals; // Vector of all individuals
+		females = inds[inds.sex == "F"];
+		males = inds[inds.sex == "M"];
+		
+		// Sum of all the selection coefficients  in each individuals genomes
+		phenotypes_female = females.sumOfMutationsOfType(m2) + rnorm(length(females), 0, 1);
+		phenotypes_male = males.sumOfMutationsOfType(m3) + rnorm(length(males), 0, 1);
+		
+		// Calculate absolute fitness
+		females.fitnessScaling = exp(phenotypes_female);
+		males.fitnessScaling = exp(phenotypes_male);
+	}
+	if (sim.cycle % 1000 == 1)
+	{
+
+		catn(sim.cycle);
+	}
+	if (sim.cycle == end_gen)
+	{
+		catn("The last generation of the burnin phase is " + sim.cycle);
+		catn("Done.");
+		
+		if (!exists("slimgui"))
+		{
+			sim.outputFull(slim_output_path + "/" + Set_ID + "_" + "sim_" + simulation + "_output_history.txt");
+		}else{
+			sim.outputFull(Set_ID + "_output_history.txt");
+		}
+		
+		
+		//sim.treeSeqOutput(slim_output_path + "/" + Set_ID + "_sim" + simulation + "_output_history.trees");
+		sim.simulationFinished();
+	}
+}

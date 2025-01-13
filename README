@@ -1,0 +1,48 @@
+#############################################################################################################################################################################################################################
+
+# GENERAL INFORMATION
+
+1. Title of project: "Tie that binds - Hill-Robertson Interference can produce signals of sexual antagonism even in the absence of sexually antagonistic selection"
+
+2. Author Information
+	A. Corresponding Author Contact Information
+		Name: Manas Geeta Arun
+		Institution: Instutute of Ecology and Evolution, the University of Edinburgh
+		Address: Ashworth Laboratories, Charlotte Auerbach Road, Edinburgh - EH9 3FL, United Kingdom.
+		Email: manas.geetaarun@ed.ac.uk, manassamant2000@gmail.com
+
+3. Information about funding sources that supported this work: Natural Environmental Research Council, UK.
+
+4. Abstract of the project:
+
+Sexually antagonistic (SA) selection on a trait with a shared genetic basis between the sexes is thought to lead to Intralocus Sexual Conflict (IaSC). A common way of measuring IaSC involves characterising the joint distribution of breeding values of male and female fitness using the intersexual additive genetic correlation for fitness ($r_{mf,W}$). However, there is considerable variation in the empirical estimates of $r_{mf,W}$ - with estimates ranging from significantly negative (suggestive of strong IaSC) to significantly positive (suggesting an absence of IaSC) - even among closely related populations of the same species. Here, we investigate whether SA selection is even necessary for $r_{mf,W}$ to be negative. We first highlight that the sign of $r_{mf,W}$ depends on a term that describes direct sex-specific selection, and another that describes indirect selection mediated by linkage disequilibria (LD). We show that $r_{mf,W}$ can be negative if (1) selection is perfectly sex-limited - such that every locus affects the fitness of one sex only - and (2) the LD between closely-linked male-beneficial and female-beneficial alleles is on average negative as predicted under Hill-Robertson Interference (HRI). We test this idea using individual-based simulations. Our results suggest that populations evolving under purely sex-limited selection exhibit a prominent negative bias in $r_{mf,W}$ that gets strengthened by a reduction in the recombination rate. Therefore, HRI can drive $r_{mf,W}$ to be negative even in the absence of SA selection suggesting that negative estimates of $r_{mf,W}$ should not automatically be considered as evidence of IaSC.
+
+############################################################################################################################################################################################################################
+
+# Details of files
+
+## 00000_control.sh
+
+A bash script for submitting batch jobs to an SGE-like computing cluster. This script runs 0_Sex_specific.R using command-line arguments derived from 000_parameter_grid.txt
+
+## 000_parameter_grid.txt
+
+Supplies command line arguments (recombination rate, mutation rate) to 0_Sex_specific.R (one row for each run)
+
+## 0_Sex_specific.R
+
+This is the main controlling R script that controls the other scripts ("1_FWD_sim.slim", "2_Extract_mutations.py", and "3_Extract_genomes.py") to run simulations, analyse data, and store outputs in c_Output.
+This file uses two command line arguments (recombination rate and mutation rate).
+
+## 1_FWD_sim.slim
+
+Performs an individual based simulation of sex-specfic selection using SLiM. Final output is stored within b_Interim_files/SLiM_outputs.
+
+## 2_Extract_mutations.py
+
+A python script that reads the .txt output file generated in the SLiM simulation and selects out only the information about segeregating mutations. The output is stored within b_Interim_files/Mutations.
+
+## 3_Extract_genomes.py
+
+A python script that reads the .txt output file generated in the SLiM simulation and selects out only the every genome in the population at the end of the simulation. The output is stored within b_Interim_files/C_matrices (rows are different genomes, columns are different loci)
+
