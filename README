@@ -46,3 +46,6 @@ A python script that reads the .txt output file generated in the SLiM simulation
 
 A python script that reads the .txt output file generated in the SLiM simulation and selects out only the every genome in the population at the end of the simulation. The output is stored within b_Interim_files/C_matrices (rows are different genomes, columns are different loci)
 
+## 4_analysis_plots.R
+
+Plots figures for the manuscript and stores them in c_Output
