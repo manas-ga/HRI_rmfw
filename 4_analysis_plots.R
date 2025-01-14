@@ -1,3 +1,6 @@
+
+# Rscript /mnt/c/Users/msamant/Documents/GitHub/HRI_rmfw/4_analysis_plots.R
+
 base_path = "/mnt/c/Users/msamant/Documents/GitHub/HRI_rmfw"
 
 ################
@@ -10,23 +13,13 @@ library(latex2exp)
 
 ### load data ###
 
-d = read.csv(file.path(base_path, "c_Output/Data_rmf_combined.csv"), header=T)
+d = read.csv(file.path(base_path, "Data_rmf_combined.csv"), header=T)
 
 # This the combined data obtained by combining individual output files of each simulation
 
-
-# Delete row names in every alternate line
-
-d = d[grep("Set_ID", d$Set_ID, invert=TRUE),]
-
 # Change variables to numeric, since they get converted to characters during upstream text manipulation
 
-d$n_sites_female = as.numeric(d$n_sites_female)
-d$n_sites_male = as.numeric(d$n_sites_male)
-d$female_vA = as.numeric(d$female_vA)
-d$male_vA = as.numeric(d$male_vA)
-d$covmf = as.numeric(d$covmf)
-d$map_length = as.numeric(d$SEQUENCE_LENGTH)*as.numeric(d$R)
+d$map_length = (d$SEQUENCE_LENGTH)*(d$R)
 d$map_length = factor(d$map_length)
 
 d$rmf = d$covmf/(sqrt(d$female_vA*d$male_vA))

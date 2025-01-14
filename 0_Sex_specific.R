@@ -98,8 +98,8 @@ R = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 1e-7, as.numeric(commandArg
 SEQUENCE_LENGTH = 1e+6
 SCALE = 0.05
 SHAPE = 0.3
-SAMPLE_SIZE = 2500                     # Number of individuals to be sampled to measure relevant parameters
-END_GEN = 75000
+SAMPLE_SIZE = 500                     # Number of individuals to be sampled to measure relevant parameters
+END_GEN = 25000
 NSIMS = 1
 
 if(Sys.info()["nodename"]%in%c("bigfoot", "bigshot", "bigbird", "bigyin", "biggar", "bigwig", "c1", "c2", "c3", "c4", "c5", "c6")){

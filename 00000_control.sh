@@ -3,7 +3,7 @@
 #$ -V
 #$ -cwd
 #$ -N Vw_sim
-#$ -t 1-2500
+#$ -t 1-450
 #$ -tc 20
 #$ -l mem_free=250g,s_vmem=350g,h_vmem=450g
 #$ -pe smp64 4
