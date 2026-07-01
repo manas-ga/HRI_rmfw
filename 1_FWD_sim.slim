@@ -10,6 +10,7 @@ initialize()
 		defineConstant("SAMPLE_SIZE", 500);
                 defineConstant("SHAPE", 0.3);
                 defineConstant("Set_ID", "test");
+                defineConstant("RHO", 0.9);
 		
 	}
 	
@@ -57,8 +58,8 @@ mutationEffect(m3)
 		males = inds[inds.sex == "M"];
 		
 		// Sum of all the selection coefficients  in each individuals genomes
-		phenotypes_female = females.sumOfMutationsOfType(m2) + rnorm(length(females), 0, 1);
-		phenotypes_male = males.sumOfMutationsOfType(m3) + rnorm(length(males), 0, 1);
+		phenotypes_female = females.sumOfMutationsOfType(m2)/2 + (1-RHO)*females.sumOfMutationsOfType(m3)/2 + rnorm(length(females), 0, 1);
+		phenotypes_male = males.sumOfMutationsOfType(m3)/2 + (1-RHO)*males.sumOfMutationsOfType(m2)/2 + rnorm(length(males), 0, 1);
 		
 		// Calculate absolute fitness
 		females.fitnessScaling = exp(phenotypes_female);

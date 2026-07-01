@@ -93,13 +93,14 @@ record = TRUE
 compress_files=TRUE
 
 NE = 2500                             # Ne during the forward simulation
-MU = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 7e-7, as.numeric(commandArgs(trailingOnly = TRUE)[2]))                            # Mutation rate (per site per genome)
+MU = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 7e-6, as.numeric(commandArgs(trailingOnly = TRUE)[2]))                            # Mutation rate (per site per genome)
 R = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 1e-7, as.numeric(commandArgs(trailingOnly = TRUE)[1])) # Recombination rate 
-SEQUENCE_LENGTH = 1e+6
+SEQUENCE_LENGTH = 1e+5
 SCALE = 0.05
 SHAPE = 0.3
+RHO = 0.9 # Degree of sex-specificity
 SAMPLE_SIZE = 500                     # Number of individuals to be sampled to measure relevant parameters
-END_GEN = 25000
+END_GEN = 5000
 NSIMS = 1
 
 if(Sys.info()["nodename"]%in%c("bigfoot", "bigshot", "bigbird", "bigyin", "biggar", "bigwig", "c1", "c2", "c3", "c4", "c5", "c6")){
@@ -126,7 +127,7 @@ if(Sys.info()["nodename"]!="SCE-BIO-C06645"){
 }
 
 if(!file.exists(paste(output_path, "/", Set_ID, "_Data.csv", sep = ""))){
-  col_names = as.matrix(t(c("Set_ID","sim", "Time","END_GEN", "NE", "SEQUENCE_LENGTH", "R", "MU","SHAPE", "SCALE", "n_sites_female", "n_sites_male", "female_vA", "male_vA", "covmf")))
+  col_names = as.matrix(t(c("Set_ID","sim", "Time","END_GEN", "NE", "SEQUENCE_LENGTH", "R", "MU","SHAPE", "SCALE", "RHO", "n_sites_female", "n_sites_male", "female_vA", "male_vA", "covmf")))
   write.table(col_names, file = paste(output_path, "/", Set_ID, "_Data.csv", sep = ""),col.names = FALSE, row.names = FALSE, sep = ",")
 }
 
@@ -161,8 +162,9 @@ for (sim in 1:NSIMS){
   arg8 = paste("-d ", shQuote(paste("Set_ID=", "'", Set_ID, "'", sep = "")), sep = "")
   arg9 = paste("-d ", shQuote(paste("slim_output_path=","'", slim_output_path, "'", sep = "")), sep = "") 
   arg10 = paste("-d simulation=", sim, sep = "") # In SLiM the variable name "sim" is illegal, hence "simulation"
+  arg11 = paste("-d RHO=", RHO, sep = "")
   
-  system(paste("slim", arg1, arg2a, arg2b, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, slim_history_path))
+  system(paste("slim", arg1, arg2a, arg2b, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, slim_history_path))
   
   ##################################################################################
   ##################################################################################
@@ -242,8 +244,8 @@ for (sim in 1:NSIMS){
   
   list_alpha = 2*(mutations_0$s)
   
-  female_loci = ifelse(mutations_0$Mutation_type == "m2", 1, 0)
-  male_loci = ifelse(mutations_0$Mutation_type == "m3", 1, 0)
+  female_loci = ifelse(mutations_0$Mutation_type == "m2", 1/2, ifelse(mutations_0$Mutation_type == "m3", (1-RHO)/2, 0))
+  male_loci = ifelse(mutations_0$Mutation_type == "m3", 1/2, ifelse(mutations_0$Mutation_type == "m2", (1-RHO)/2, 0))
   
   female_alpha = list_alpha*female_loci
   male_alpha = list_alpha*male_loci
@@ -282,7 +284,7 @@ for (sim in 1:NSIMS){
   if(record == TRUE){
     message("Saving data...")
     dat = read.csv(paste(output_path, "/", Set_ID, "_Data.csv", sep = ""), header=FALSE)
-    dat = rbind(dat, c(Set_ID, sim, as.character(Sys.time()), END_GEN, NE, SEQUENCE_LENGTH, R, MU, SHAPE, SCALE, n_sites_female[sim], n_sites_male[sim], female_vA[sim], male_vA[sim], covmf[sim]))
+    dat = rbind(dat, c(Set_ID, sim, as.character(Sys.time()), END_GEN, NE, SEQUENCE_LENGTH, R, MU, SHAPE, SCALE, RHO, n_sites_female[sim], n_sites_male[sim], female_vA[sim], male_vA[sim], covmf[sim]))
     write.table(dat, file = paste(output_path, "/", Set_ID, "_Data.csv", sep = ""),col.names = FALSE, row.names = FALSE, sep = ",")
   }
 
