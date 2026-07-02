@@ -57,7 +57,7 @@ mutationEffect(m3)
 		females = inds[inds.sex == "F"];
 		males = inds[inds.sex == "M"];
 		
-		// Sum of all the selection coefficients  in each individuals genomes
+		// Sum of all the etas  in each individuals genomes to obtain log fitness
 		phenotypes_female = females.sumOfMutationsOfType(m2)/2 + (1-RHO)*females.sumOfMutationsOfType(m3)/2 + rnorm(length(females), 0, 1);
 		phenotypes_male = males.sumOfMutationsOfType(m3)/2 + (1-RHO)*males.sumOfMutationsOfType(m2)/2 + rnorm(length(males), 0, 1);
 		
