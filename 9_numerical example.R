@@ -13,7 +13,7 @@ library(latex2exp)
 # Locus 2 is male biased
 
 npoints = 10000
-rho = seq(0,1, length=npoints)
+rho = seq(0,2, length=npoints)
 
 # We assume that both loci are at the same diversity pq/2
 l1 = 0.01 # Diagonal element 1 of L
@@ -29,21 +29,36 @@ D12 = -(1-rho)*(l1*af/am + l2*am/af)/((1-rho)^2 + 1) # Theoretical condition for
 pdf("Manuscript_files/figures/Cmfw_negative_condition.pdf", onefile = FALSE, w = 5, h = 5)
 
 plot(D12 ~ rho, cex = 0.00001, xlab = expression(rho), ylab = expression(D[12]))
-polygon(x = c(rho, 1), y = c(D12, -maxD), col = "darkgrey", density = 10, lty = 4)
+polygon(x = c(rho, 2), y = c(D12, -maxD), col = "darkgrey", density = 10, lty = 4)
 abline(-maxD, 0, lty = 2, lwd = 2)
+abline(maxD, 0, lty = 2, lwd = 2)
+abline(v=1, lty = 1, lwd = 1, col = "grey")
+abline(h=0, lty = 1, lwd = 1, col = "grey")
 
+# plot two example points to be explored in more detail below
+D_examples = c(-0.005, 0.005)
+rho_examples = c(0.8, 1.2)
+points(y=D_examples, x=rho_examples, pch = 16)
 dev.off()
 
 ##############################################
 ### geometric plots for a specific example ###
 ##############################################
 
-# We select a specific case in the above case
 
-# rho determines the degree of sex-bias (rho=1: greatest bias = complete sex-limited expression; rho = 0: no bias)
 
-rho = 0.8
-D = -0.005
+####################################################
+### Define a function for making geometric plots ###
+####################################################
+
+geometric_plots_rmf = function(l1=l1, l2=l2, # genetic diversities at the two loci
+                               af, 
+                               am, 
+                               rho, # degree of sex bias (rho=1: greatest bias = complete sex-limited expression; rho = 0: no bias; rho>1: sexual antagonism)
+                               D,
+                               file_suffix, # Suffix attached to the filename
+                               output_path = "Manuscript_files/figures"
+                               ){
 
 # Construct the sex-specific alphas
 
@@ -97,7 +112,8 @@ phi = acos(sum(alpha_f_proj2*alpha_m_proj2)/sqrt(sum(alpha_f_proj2*alpha_f_proj2
 V1 = V[,1]*sqrt(eigenL$values[1])
 V2 = V[,2]*sqrt(eigenL$values[2])
 
-pdf("Manuscript_files/figures/Cmfw_geometric.pdf", w = 12, h = 12)
+pdf(file.path(output_path, paste0("Cmfw_geometric_", file_suffix, ".pdf")), w = 12, h = 12)
+#pdf("Manuscript_files/figures/Cmfw_geometric.pdf", w = 12, h = 12)
 par(mfrow = c(2,2),
     mar = c(5, 5, 5, 5),   # inner margins (each plot)
     oma = c(1, 1, 1, 1))
@@ -134,9 +150,20 @@ abline(0,0, lty = 1)
 mtext("D", side = 3, line = 1, adj = -0.15, cex = 2, font = 2)
 dev.off()
 
-rmf
-theta
-phi
-cmf_genic
-cmf_LD
-cmf
+return(list(rmf = rmf, theta=theta, phi=phi, cmf_genic=cmf_genic, cmf_LD=cmf_LD, cmf=cmf))
+
+
+}
+# We select a specific case in the above case
+
+# rho determines the degree of sex-bias (rho=1: greatest bias = complete sex-limited expression; rho = 0: no bias; rho>1: sexual antagonism)
+
+### Example 1:
+# Sexually concordant selection with negative LD
+
+geometric_plots_rmf(l1 = l1, l2 = l2, af = af, am = am, rho = rho_examples[1], D = D_examples[1], file_suffix = "concordant")
+
+### Example 1:
+# Sexually antagonistic selection with negative LD
+
+geometric_plots_rmf(l1 = l1, l2 = l2, af = af, am = am, rho = rho_examples[2], D = D_examples[2], file_suffix = "antagonistic")

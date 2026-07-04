@@ -72,6 +72,17 @@ system(paste("mkdir -p", paste(base_path, "/b_Interim_files/C_matrices", sep = "
 system(paste("mkdir -p", paste(base_path, "/b_Interim_files/Mutations", sep = "")))
 system(paste("mkdir -p", paste(base_path, "/b_Interim_files/SLiM_outputs", sep = "")))
 
+###################################################
+#### Command line arguments fed to this script ####
+###################################################
+
+# The ith command line arguments can be retrieved with commandArgs(trailingOnly = TRUE)[i]
+# Command line arguments are not used if running on Manas's PC
+
+# Arg 1 = R
+# Arg 2 = NE
+# Arg 3 = RHO
+
 ####################################
 ######### Packages #################
 ####################################
@@ -92,22 +103,29 @@ Job_ID = "rmf_sims_long"
 record = TRUE
 compress_files=TRUE
 
-NE = 2500                             # Ne during the forward simulation
-MU = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 7e-7, as.numeric(commandArgs(trailingOnly = TRUE)[2]))                            # Mutation rate (per site per genome)
-R = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 1e-8, as.numeric(commandArgs(trailingOnly = TRUE)[1])) # Recombination rate 
-SEQUENCE_LENGTH = 1e+6
-SCALE = 0.005
+NE = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 2500, as.numeric(commandArgs(trailingOnly = TRUE)[2]))                             # Ne during the forward simulation
+
+MU_true = 1e-8
+
+MU = MU_true*1000000/NE                            # Mutation rate (per site per genome)
+R = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 1.6e-5, as.numeric(commandArgs(trailingOnly = TRUE)[1])) # Recombination rate 
+SEQUENCE_LENGTH = 1e+5
+SCALE = 0.05
 SHAPE = 0.3
-RHO = 0.8 # Degree of sex-specificity
+RHO = 1 # Degree of sex-specificity
 SAMPLE_SIZE = 500                     # Number of individuals to be sampled to measure relevant parameters
-END_GEN = 25000
+END_GEN = 10*NE
 NSIMS = 1
 
-if(Sys.info()["nodename"]%in%c("bigfoot", "bigshot", "bigbird", "bigyin", "biggar", "bigwig", "c1", "c2", "c3", "c4", "c5", "c6")){
-  if(NSIMS>1){stop("NSIMS must be 1 when running on the cluster...")}
+# Check to ensure that SAMPLE isn't greater than NE
+if(SAMPLE_SIZE>NE){stop("SAMPLE_SIZE must be smaller than or equal to NE.")}
+
+# Add a check that stops the sim if nsim > 1 on one of the two clusters (AC3 or Eddie)
+# On AC3 and Eddie nsims should always be 1 with parameters varied usin command line arguments.
+
+if(Sys.info()["nodename"]%in%c("bigfoot", "bigshot", "bigbird", "bigyin", "biggar", "bigwig", "c1", "c2", "c3", "c4", "c5", "c6", "ac3-n1", "ac3-n2", "ac3-n3", "ac3-n4", "ac3-n5", "ac3-n6")|grepl("ecdf.ed.ac.uk", Sys.info()["nodename"])){
+  if(nsims!=1){stop("nsims must be 1 when running on a cluster")}
 }
-
-
 
 ###################################################################################################################
 ##### Create a spreadsheet to store cumulative data across all simulations (only if it doesn't exist already) #####
@@ -123,7 +141,7 @@ Set_ID = paste(Job_ID, Set_ID, sep="_")
 
 ## Only attach command line parameters to the set id if not running on the PC
 if(Sys.info()["nodename"]!="SCE-BIO-C06645"){
-  Set_ID = paste(Set_ID, commandArgs(trailingOnly = TRUE)[1], sep = "_")
+  Set_ID = paste(Set_ID, commandArgs(trailingOnly = TRUE)[1], commandArgs(trailingOnly = TRUE)[2], commandArgs(trailingOnly = TRUE)[3], sep = "_")
 }
 
 if(!file.exists(paste(output_path, "/", Set_ID, "_Data.csv", sep = ""))){
