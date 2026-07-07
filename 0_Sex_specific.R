@@ -128,7 +128,7 @@ if(SAMPLE_SIZE>NE){stop("SAMPLE_SIZE must be smaller than or equal to NE.")}
 # On AC3 and Eddie nsims should always be 1 with parameters varied usin command line arguments.
 
 if(Sys.info()["nodename"]%in%c("bigfoot", "bigshot", "bigbird", "bigyin", "biggar", "bigwig", "c1", "c2", "c3", "c4", "c5", "c6", "ac3-n1", "ac3-n2", "ac3-n3", "ac3-n4", "ac3-n5", "ac3-n6")|grepl("ecdf.ed.ac.uk", Sys.info()["nodename"])){
-  if(nsims!=1){stop("nsims must be 1 when running on a cluster")}
+  if(NSIMS!=1){stop("nsims must be 1 when running on a cluster")}
 }
 
 ###################################################################################################################
