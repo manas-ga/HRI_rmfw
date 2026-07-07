@@ -4,27 +4,24 @@
 ##### Script to write a text file containing the grid of parameters ####
 ########################################################################
 
-# Col 1 = R
+# Arg 1 = NE_R
+# Arg 2 = RHO
 
-nsims = 50
+nsims = 30 # Number of simulations for each parameter combination
 
-R_list = c(1e-7, 1e-9, 1e-8, 1e-6, 1e-5, 1e-7, 1e-7, 1e-7, 1e-7)
-MU_list = c(7e-7, 7e-7, 7e-7, 7e-7, 7e-7, 5e-7, 9e-7, 1.1e-6, 1.3e-6)
+# Different levels of the two parameters
+#NE_R_list = c(1e-5, 1e-4, 1e-3, 1e-2, 1e-1)
+#RHO_list = c(0.8, 0.9, 1.0, 1.1, 1.2)
 
-param_matrix = cbind(R_list, MU_list)
+NE_R_list = c(1e-5)
+RHO_list = c(0.8)
 
+# Create a full factorial grid of these two params
+param_matrix = lapply(RHO_list, FUN = function(x){data.frame("NE_R_list" = NE_R_list, "RHO_list" = x)})
+param_matrix = do.call(rbind, param_matrix)
 
-
-param_matrix_full = c()
-
-
-# Repeat param_matrix nsims times
-
-for (i in 1:nsims){
-  param_matrix_full = rbind(param_matrix_full, param_matrix)
-}
-
-
-
+# Repeat this grid nsims times
+param_matrix_full = lapply(1:nsims, FUN = function(x){param_matrix})
+param_matrix_full = do.call(rbind, param_matrix_full)
 
 write.table(param_matrix_full, file = "/mnt/c/Users/msamant/Documents/GitHub/HRI_rmfw/000_parameter_grid.txt", sep = " ", col.names = FALSE, row.names = FALSE)
