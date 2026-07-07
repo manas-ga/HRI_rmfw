@@ -84,6 +84,7 @@ rmf = cmf/sqrt(vf*vm)
 
 eigenL = eigen(L)
 V = eigenL$vectors
+Lambda = eigenL$values
 
 
 # We want for representation purposes for the first element of both eigenvectors to be positive
@@ -92,10 +93,24 @@ V = eigenL$vectors
 V[,1] = if(V[1,1]>0){V[,1]}else{-V[,1]}
 V[,2] = if(V[1,2]>0){V[,2]}else{-V[,2]}
 
+# After this step two eigenvectors are in the first (V_B) and the fourth (V_A) quadrant.
+# Again for representation purposes, we want the eigenvector in the fourth quadrant V_A to become the x-axis of the rotated coordinate system 
+
+# II.I
+#......
+#III.IV
+
+# If V1 is in the first quadrant (i.e. V1 == V_B), swap the order of V1 and V2 as well as lambda1 and lambda2
+
+if(prod(eigenL$vectors[,1])>0){
+  V = cbind(V[,2], V[,1])
+  Lambda = c(Lambda[2], Lambda[1])
+  
+}
 
 
-Lambda = diag(eigenL$values)
-Lambda_1_2 = diag(sqrt(eigenL$values))
+
+Lambda_1_2 = diag(sqrt(Lambda))
 
 alpha_f_proj1 = c(t(V)%*%alpha_f)
 alpha_m_proj1 = c(t(V)%*%alpha_m)
@@ -130,7 +145,7 @@ mtext("A", side = 3, line = 1, adj = -0.15, cex = 2, font = 2)
 ### plot B ###
 
 # Plot rotated alpha_m and alpha_f
-plot(c(-0.02, 0.02), c(-0.02, 0.02), type = "n", xlab = TeX(paste0("Eigenvector 1 ($\\lambda_1 = $", eigenL$values[1], ")")), ylab = TeX(paste0("Eigenvector 2 ($\\lambda_2 = $", eigenL$values[2], ")")), asp = 1, cex.lab = 2, cex.axis = 2, main = TeX(paste0("\\theta = ", round(theta, 2))), cex.main = 2)
+plot(c(-0.02, 0.02), c(-0.02, 0.02), type = "n", xlab = TeX(paste0("Eigenvector A ($\\lambda_A = $", Lambda[1], ")")), ylab = TeX(paste0("Eigenvector B ($\\lambda_B = $", Lambda[2], ")")), asp = 1, cex.lab = 2, cex.axis = 2, main = TeX(paste0("\\theta = ", round(theta, 2))), cex.main = 2)
 abline(h = 0, v = 0, col = "darkgray", lty = 5) # Add coordinate axes
 vectors(rbind(alpha_f_proj1, alpha_m_proj1), col = c("black", "black"), lwd =1, cex.lab = 3, labels = c(expression(alpha[f]^"'"), expression(alpha[m]^"'")))
 mtext("B", side = 3, line = 1, adj = -0.15, cex = 2, font = 2)
@@ -138,14 +153,14 @@ mtext("B", side = 3, line = 1, adj = -0.15, cex = 2, font = 2)
 ### plot C ###
 
 # Plot rotated and scaled alpha_m and alpha_f
-plot(c(-0.002, 0.002), c(-0.002, 0.002), type = "n", xlab = TeX(paste0("Eigenvector 1 ($\\lambda_1 = $", eigenL$values[1], ")")), ylab = TeX(paste0("Eigenvector 2 ($\\lambda_2 = $", eigenL$values[2], ")")), asp = 1, cex.lab = 2, cex.axis = 2, main = TeX(paste0("\\varphi = ", round(phi, 2))), cex.main = 2)
+plot(c(-0.002, 0.002), c(-0.002, 0.002), type = "n", xlab = TeX(paste0("Eigenvector A ($\\lambda_A = $", Lambda[1], ")")), ylab = TeX(paste0("Eigenvector B ($\\lambda_B = $", Lambda[2], ")")), asp = 1, cex.lab = 2, cex.axis = 2, main = TeX(paste0("\\varphi = ", round(phi, 2))), cex.main = 2)
 abline(h = 0, v = 0, col = "darkgray", lty = 5) # Add coordinate axes
 vectors(rbind(alpha_f_proj2, alpha_m_proj2), col = c("black", "black"), lwd =1, cex.lab = 3, labels = c(expression(alpha[f]^"''"), expression(alpha[m]^"''")))
 mtext("C", side = 3, line = 1, adj = -0.15, cex = 2, font = 2)
 
 ### plot D ###
 
-barplot(height = c(cmf_genic, cmf_LD, cmf), names.arg = c(expression(C["mf,w"]^"(a)"), expression(C["mf,w"]^"(d)"), expression(C["mf,w"]^"(A)")), density = 20, width = 0.2, xlim = c(0,1), space = 0.5, cex.lab = 1.6, cex.axis = 1.8, cex.names = 2, las = 2)
+barplot(height = c(cmf_genic, cmf_LD, cmf), names.arg = c(expression(C["mf,w"]^"(a)"), expression(C["mf,w"]^"(d)"), expression(C["mf,w"]^"(A)")), density = 20, width = 0.2, xlim = c(0,1), space = 0.5, cex.lab = 1.6, cex.axis = 1.8, cex.names = 2.5, las = 2)
 abline(0,0, lty = 1)
 mtext("D", side = 3, line = 1, adj = -0.15, cex = 2, font = 2)
 dev.off()

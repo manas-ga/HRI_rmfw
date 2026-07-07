@@ -42,7 +42,6 @@ if(Sys.info()["nodename"]%in%c("bigfoot", "bigshot", "bigbird", "bigyin", "bigga
 
 # Paths to various scripts that are used for running the simulations and extracting information from SLiM outputs
 
-msprime_burnin_path = file.path(base_path, "0_neutral_burnin.py")                                             ## msprime script generating the initial sequences
 slim_history_path = file.path(base_path, "1_FWD_sim.slim")                                                    ## SLiM script running the history                                                    ## SLiM script running the experiment
 extract_genomes_path = file.path(base_path, "3_Extract_genomes.py")                                           ## Python script extracting mutations and genomes from the SLiM output file 
 extract_mut_path = file.path(base_path, "2_Extract_mutations.py")                                             ## Python script extracting mutations from the SliM output file
@@ -79,9 +78,9 @@ system(paste("mkdir -p", paste(base_path, "/b_Interim_files/SLiM_outputs", sep =
 # The ith command line arguments can be retrieved with commandArgs(trailingOnly = TRUE)[i]
 # Command line arguments are not used if running on Manas's PC
 
-# Arg 1 = R
-# Arg 2 = NE
-# Arg 3 = RHO
+# Arg 1 = NE_R
+# Arg 2 = RHO
+
 
 ####################################
 ######### Packages #################
@@ -103,19 +102,22 @@ Job_ID = "rmf_sims_long"
 record = TRUE
 compress_files=TRUE
 
-NE = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 2500, as.numeric(commandArgs(trailingOnly = TRUE)[2]))                             # Ne during the forward simulation
-
-MU_true = 1e-8
-
-MU = MU_true*1000000/NE                            # Mutation rate (per site per genome)
-R = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 1.6e-5, as.numeric(commandArgs(trailingOnly = TRUE)[1])) # Recombination rate 
+NE = 2500                          # Ne during the forward simulation
 SEQUENCE_LENGTH = 1e+5
-SCALE = 0.05
-SHAPE = 0.3
-RHO = 1 # Degree of sex-specificity
 SAMPLE_SIZE = 500                     # Number of individuals to be sampled to measure relevant parameters
 END_GEN = 10*NE
 NSIMS = 1
+
+NE_MU = 0.005 # For D. mel (Wang et al 2023; https://genome.cshlp.org/content/33/4/587?implicit-login=true%26242)
+MU = NE_MU/NE                            # Mutation rate (per site per genome)
+
+NE_R = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 0.0001, as.numeric(commandArgs(trailingOnly = TRUE)[1])) # Recombination rate 
+R = NE_R/NE
+
+### DFE related
+SCALE = 0.05
+SHAPE = 0.3
+RHO = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 1, as.numeric(commandArgs(trailingOnly = TRUE)[2]))    # Degree of sex-specificity
 
 # Check to ensure that SAMPLE isn't greater than NE
 if(SAMPLE_SIZE>NE){stop("SAMPLE_SIZE must be smaller than or equal to NE.")}
@@ -137,7 +139,7 @@ if(Sys.info()["nodename"]%in%c("bigfoot", "bigshot", "bigbird", "bigyin", "bigga
 Set_ID = as.character(paste(Sys.info()["nodename"], Sys.time()))
 Set_ID = gsub(" ", "_", Set_ID)
 Set_ID = gsub(":", "_", Set_ID)
-Set_ID = paste(Job_ID, Set_ID, sep="_")
+Set_ID = paste(Job_ID, Set_ID, NE, NE_R, RHO, sep="_")
 
 ## Only attach command line parameters to the set id if not running on the PC
 if(Sys.info()["nodename"]!="SCE-BIO-C06645"){
@@ -145,7 +147,7 @@ if(Sys.info()["nodename"]!="SCE-BIO-C06645"){
 }
 
 if(!file.exists(paste(output_path, "/", Set_ID, "_Data.csv", sep = ""))){
-  col_names = as.matrix(t(c("Set_ID","sim", "Time","END_GEN", "NE", "SEQUENCE_LENGTH", "R", "MU","SHAPE", "SCALE", "RHO", "n_sites_female", "n_sites_male", "female_vA", "male_vA", "covmf", "theta")))
+  col_names = as.matrix(t(c("Set_ID","sim", "Time","END_GEN", "NE", "SEQUENCE_LENGTH", "R", "MU","SHAPE", "SCALE", "RHO", "n_sites_female", "n_sites_male", "female_vA", "male_vA", "covmf", "covmf_genic", "theta")))
   write.table(col_names, file = paste(output_path, "/", Set_ID, "_Data.csv", sep = ""),col.names = FALSE, row.names = FALSE, sep = ",")
 }
 
@@ -162,6 +164,7 @@ n_sites_male = rep(NA, NSIMS)
 male_vA = rep(NA, NSIMS)
 female_vA = rep(NA, NSIMS)
 covmf = rep(NA, NSIMS)
+covmf_genic = rep(NA, NSIMS)
 theta = rep(NA, NSIMS)
 
 for (sim in 1:NSIMS){
@@ -289,6 +292,7 @@ for (sim in 1:NSIMS){
   female_vA[sim] = t(female_alpha)%*%L%*%female_alpha
   male_vA[sim] = t(male_alpha)%*%L%*%male_alpha
   covmf[sim] = t(female_alpha)%*%L%*%male_alpha
+  covmf_genic[sim] = t(female_alpha)%*%diag(diag(L))%*%male_alpha
   
   n_sites_neutral[sim] = sum(mutations_0$Mutation_type == "m1")
   n_sites_female[sim] = sum(mutations_0$Mutation_type == "m2")
@@ -316,7 +320,7 @@ for (sim in 1:NSIMS){
   if(record == TRUE){
     message("Saving data...")
     dat = read.csv(paste(output_path, "/", Set_ID, "_Data.csv", sep = ""), header=FALSE)
-    dat = rbind(dat, c(Set_ID, sim, as.character(Sys.time()), END_GEN, NE, SEQUENCE_LENGTH, R, MU, SHAPE, SCALE, RHO, n_sites_female[sim], n_sites_male[sim], female_vA[sim], male_vA[sim], covmf[sim], theta[sim]))
+    dat = rbind(dat, c(Set_ID, sim, as.character(Sys.time()), END_GEN, NE, SEQUENCE_LENGTH, R, MU, SHAPE, SCALE, RHO, n_sites_female[sim], n_sites_male[sim], female_vA[sim], male_vA[sim], covmf[sim], covmf_genic[sim], theta[sim]))
     write.table(dat, file = paste(output_path, "/", Set_ID, "_Data.csv", sep = ""),col.names = FALSE, row.names = FALSE, sep = ",")
   }
 
