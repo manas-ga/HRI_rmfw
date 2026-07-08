@@ -100,11 +100,11 @@ blas_set_num_threads(4)
 ######### Parameters################
 ####################################
 
-Job_ID = "Set_1"
+Job_ID = "Set_2"
 record = TRUE
 compress_files=TRUE
 
-NE = 2500                          # Ne during the forward simulation
+NE = 625                          # Ne during the forward simulation
 SEQUENCE_LENGTH = 3e+5
 SAMPLE_SIZE = 500                     # Number of individuals to be sampled to measure relevant parameters
 END_GEN = 10*NE
@@ -143,10 +143,6 @@ Set_ID = gsub(" ", "_", Set_ID)
 Set_ID = gsub(":", "_", Set_ID)
 Set_ID = paste(Job_ID, Set_ID, NE, NE_R, RHO, SCALE, sep="_")
 
-## Only attach command line parameters to the set id if not running on the PC
-if(Sys.info()["nodename"]!="SCE-BIO-C06645"){
-  Set_ID = paste(Set_ID, commandArgs(trailingOnly = TRUE)[1], commandArgs(trailingOnly = TRUE)[2], commandArgs(trailingOnly = TRUE)[3], sep = "_")
-}
 
 if(!file.exists(paste(output_path, "/", Set_ID, "_Data.csv", sep = ""))){
   col_names = as.matrix(t(c("Set_ID","sim", "Time","END_GEN", "NE", "SEQUENCE_LENGTH", "R", "MU","SHAPE", "SCALE", "RHO", "n_sites_female", "n_sites_male", "n_sites_neutral", "female_vA", "female_vA_genic", "male_vA", "male_vA_genic", "covmf", "covmf_genic", "theta")))

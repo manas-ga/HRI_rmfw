@@ -2,10 +2,10 @@
 
 #$ -V
 #$ -cwd
-#$ -N Set_1		
+#$ -N Set_2		
 #$ -t 1-2500
 #$ -tc 100
-#$ -l h_rt=00:30:00
+#$ -l h_rt=01:30:00
 #$ -l h_vmem=10g
 #$ -pe sharedmem 2
 #$ -j y
