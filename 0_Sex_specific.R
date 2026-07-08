@@ -100,13 +100,13 @@ blas_set_num_threads(4)
 ######### Parameters################
 ####################################
 
-Job_ID = "test"
+Job_ID = "Set_1"
 record = TRUE
 compress_files=TRUE
 
 NE = 2500                          # Ne during the forward simulation
 SEQUENCE_LENGTH = 3e+5
-SAMPLE_SIZE = NE                     # Number of individuals to be sampled to measure relevant parameters
+SAMPLE_SIZE = 500                     # Number of individuals to be sampled to measure relevant parameters
 END_GEN = 10*NE
 NSIMS = 1
 
@@ -141,7 +141,7 @@ if(Sys.info()["nodename"]%in%c("bigfoot", "bigshot", "bigbird", "bigyin", "bigga
 Set_ID = as.character(paste(Sys.info()["nodename"], Sys.time()))
 Set_ID = gsub(" ", "_", Set_ID)
 Set_ID = gsub(":", "_", Set_ID)
-Set_ID = paste(Job_ID, Set_ID, NE, NE_R, RHO, sep="_")
+Set_ID = paste(Job_ID, Set_ID, NE, NE_R, RHO, SCALE, sep="_")
 
 ## Only attach command line parameters to the set id if not running on the PC
 if(Sys.info()["nodename"]!="SCE-BIO-C06645"){
