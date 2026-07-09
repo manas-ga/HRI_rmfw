@@ -1,7 +1,9 @@
 
 # Rscript /mnt/c/Users/msamant/Documents/GitHub/HRI_rmfw/4_analysis_plots.R
 
-base_path = "/mnt/c/Users/msamant/Documents/GitHub/HRI_rmfw"
+base_path = "C:/Users/msamant/Documents/GitHub/HRI_rmfw"
+output_path = "C:/Users/msamant/Documents/GitHub/HRI_rmfw/Manuscript_files/figures"
+options(scipen=999)
 
 ################
 ### Packages ###
@@ -13,199 +15,35 @@ library(latex2exp)
 
 ### load data ###
 
-d = read.csv(file.path(base_path, "Data_rmf_combined.csv"), header=T)
+d1 = read.csv(file.path(base_path, "c_Output/combined_data/Set_1_output.csv"), header=T) # Ne = 2500, scale = 0.05
 
-# This the combined data obtained by combining individual output files of each simulation
+d2 = read.csv(file.path(base_path, "c_Output/combined_data/Set_2_output.csv"), header=T) # Ne = 625, scale = 0.05
 
-# Change variables to numeric, since they get converted to characters during upstream text manipulation
+d1$NE_R = as.factor(d1$NE*d1$R)
+d2$NE_R = as.factor(d2$NE*d2$R)
 
-d$map_length = (d$SEQUENCE_LENGTH)*(d$R)
-d$map_length = factor(d$map_length)
+### function to make rmf_plots ###
 
-d$rmf = d$covmf/(sqrt(d$female_vA*d$male_vA))
-d$n_sites_total = d$n_sites_female + d$n_sites_male
-d$MU = factor(d$MU, levels = c("5e-07", "7e-07", "9e-07", "1.1e-06", "1.3e-06"))
-d$Interference = d$covmf/d$female_vA*100
+make_rmf_plots = function(d, # data
+                          w=6, # width of the plot
+                          h=4){ # height of the plot
+  
+  p = ggplot(d, aes(y = covmf/sqrt(male_vA*female_vA), x = NE_R, fill = as.factor(RHO))) +
+    theme_bw() + geom_boxplot() + 
+    labs(y = TeX(r"($r^{(A)}_{mf,w}$)"), x = TeX(r"($N_er$)"), fill = TeX(r"($\rho$)")) +
+    theme(text = element_text(size = 15)) +
+    ggtitle(TeX(paste0("$N_e = $", unique(d$NE), ", $E[eta] = $",  unique(d$SCALE)*unique(d$SHAPE)))) + theme(plot.title = element_text(hjust = 0.5))
+  
+  pdf(file = file.path(output_path, paste0("rmfw_", unique(d$NE), "_", unique(d$SCALE)*unique(d$SHAPE), ".pdf")), onefile = FALSE, h = h, w = w)
+  plot(p)
+  dev.off()
+  
+  return(p)
+  
+}
 
-################################################
-#### Standard histogram (R=1e-07, MU=7e-07) ####
-################################################
+# Set_1
+make_rmf_plots(d1)
 
-# plot histogram of rmf when map length = 0.1
-
-d_0.1 = d[d$map_length=="0.1"&d$MU==7e-07,]
-
-rmf_hist_0.1 = ggplot(d_0.1, aes(x=rmf)) + 
-  theme_bw() + 
-  geom_histogram(binwidth = 0.035, color="black", fill="#B494C5") + 
-  theme(text = element_text(size = 18)) + 
-  labs(x = TeX(r"(Intersexual additive genetic correlation for fitness  $r_{mf,W}$)")) + 
-  geom_vline(xintercept = 0, linewidth = 1.0) +
-  geom_vline(xintercept = mean(d_0.1$rmf), linewidth = 1.0, linetype = "dashed")
-
-####################################################
-#### Effect of recombination rate (at MU=7e-07) ####
-####################################################
-
-d_ml = d[d$MU==7e-07,]
-
-# rmf vs map length (for standard mutation rate = 7e-07)
-
-p_rmf_ml = ggplot(d_ml, aes(y=rmf, x = map_length)) + 
-  theme_bw() + 
-  geom_boxplot(fill = "#B494C5") + 
-  theme(text = element_text(size = 18)) + 
-  labs(x = "Map length (M)", y = TeX(r"(Intersexual additive genetic correlation for fitness  $r_{mf,W}$)")) + 
-  theme(legend.position="none") 
-
-# n_sites vs map length
-
-p_sites_ml = ggplot(d_ml, aes(y=n_sites_total, x = map_length)) + 
-  theme_bw() + 
-  geom_boxplot(fill = "#B494C5") + 
-  theme(text = element_text(size = 20)) + 
-  labs(x = "Map length (M)", y = "Segregating sites") + 
-  theme(legend.position="none") 
-
-# female_vA vs map length
-
-p_female_vA_ml = ggplot(d_ml, aes(y=female_vA, x = map_length)) + 
-  theme_bw() + 
-  geom_boxplot(fill = "#B494C5") + 
-  theme(text = element_text(size = 20)) + 
-  labs(x = "Map length (M)", y = TeX(r"($V_{f,W}$)")) + 
-  theme(legend.position="none")
-
-# male_vA vs map length
-
-p_male_vA_ml = ggplot(d_ml, aes(y=male_vA, x = map_length)) + 
-  theme_bw() + 
-  geom_boxplot(fill = "#B494C5") + 
-  theme(text = element_text(size = 20)) + 
-  labs(x = "Map length (M)", y = TeX(r"($V_{m,W}$)")) + 
-  theme(legend.position="none")
-
-# COV_mf vs mutation rate
-
-p_covmf_ml = ggplot(d_ml, aes(y=covmf, x = map_length)) + 
-  theme_bw() + 
-  geom_boxplot(fill = "#B494C5") + 
-  theme(text = element_text(size = 20)) + 
-  labs(x = "Map length (M)", y = TeX(r"($COV_{mf,W}$)")) + 
-  theme(legend.position="none")
-
-# Combining plots of female_vA, male_vA, covmf, seg_sites
-
-p_ml_combined = plot_grid(p_female_vA_ml, p_male_vA_ml, p_covmf_ml, p_sites_ml, nrow = 2, ncol = 2, labels = "AUTO")
-
-
-# Rate of adaptation vs map length
-
-p_roa_ml = ggplot(d_ml, aes(y=Interference, x = map_length)) +
-  theme_bw() +
-  geom_boxplot() +
-  geom_boxplot(fill = "#B494C5") +
-  theme(text = element_text(size = 18)) +
-  labs(x = "Map length (M)", y = "Percentage change in the rate of adaptaion in females") +
-  scale_y_continuous(breaks = seq(-90, 20, 10)) 
-
-##############################################
-#### Effect of mutation rate (at R=1e-07) ####
-##############################################
-
-d_mu = d[d$R==1e-07,]
-
-# rmf vs mutation rate (for standard mutation rate = 7e-07)
-
-p_rmf_mu = ggplot(d_mu, aes(y=rmf, x = MU)) + 
-  theme_bw() + 
-  geom_boxplot(fill = "#B494C5") + 
-  theme(text = element_text(size = 18)) + 
-  labs(x = "Mutation rate", y = TeX(r"(Intersexual additive genetic correlation for fitness  $r_{mf,W}$)")) + 
-  theme(legend.position="none")
-
-# n_sites vs mutation rate
-
-p_sites_mu = ggplot(d_mu, aes(y=n_sites_total, x = MU)) + 
-  theme_bw() + 
-  geom_boxplot(fill = "#B494C5") + 
-  theme(text = element_text(size = 20)) + 
-  labs(x = "Mutation rate", y = "Segregating sites") + 
-  theme(legend.position="none")
-
-# female_vA vs mutation rate
-
-p_female_vA_mu = ggplot(d_mu, aes(y=female_vA, x = MU)) + 
-  theme_bw() + 
-  geom_boxplot(fill = "#B494C5") + 
-  theme(text = element_text(size = 20)) + 
-  labs(x = "Mutation rate", y = TeX(r"($V_{f,W}$)")) + 
-  theme(legend.position="none")
-
-# male_vA vs mutation rate
-
-p_male_vA_mu = ggplot(d_mu, aes(y=male_vA, x = MU)) + 
-  theme_bw() + 
-  geom_boxplot(fill = "#B494C5") + 
-  theme(text = element_text(size = 20)) + 
-  labs(x = "Mutation rate", y = TeX(r"($V_{m,W}$)")) + 
-  theme(legend.position="none")
-
-# COV_mf vs mutation rate
-
-p_covmf_mu = ggplot(d_mu, aes(y=covmf, x = MU)) + 
-  theme_bw() + 
-  geom_boxplot(fill = "#B494C5") + 
-  theme(text = element_text(size = 20)) + 
-  labs(x = "Mutation rate", y = TeX(r"($COV_{mf,W}$)")) + 
-  theme(legend.position="none")
-
-# Combining plots of female_vA, male_vA, covmf, seg_sites
-
-p_mu_combined = plot_grid(p_female_vA_mu, p_male_vA_mu, p_covmf_mu, p_sites_mu, nrow = 2, ncol = 2, labels = "AUTO")
-
-
-# Rate of adaptation vs mutation rate
-
-p_roa_mu = ggplot(d_mu, aes(y=Interference, x = MU)) +
-  theme_bw() +
-  geom_boxplot() +
-  geom_boxplot(fill = "#B494C5") +
-  theme(text = element_text(size = 18)) +
-  labs(x = "Mutation rate", y = "Percentage change in the rate of adaptaion in females") +
-  scale_y_continuous(breaks = seq(-50, 30, 10))
-
-
-### Save plots ###
-
-pdf(file.path(base_path, "c_Output/Fig1_rmf_hist_0.1.pdf"), onefile = F)
-rmf_hist_0.1
-dev.off()
-
-pdf(file.path(base_path, "c_Output/Fig2_rmf_map_length.pdf"), onefile = F)
-p_rmf_ml
-dev.off()
-
-pdf(file.path(base_path, "c_Output/Fig3_rmf_mu.pdf"), onefile = F)
-p_rmf_mu
-dev.off()
-
-pdf(file.path(base_path, "c_Output/Fig4_roa_map_length.pdf"), onefile = F)
-p_roa_ml
-dev.off()
-
-pdf(file.path(base_path, "c_Output/Fig5_roa_mu.pdf"), onefile = F)
-p_roa_mu
-dev.off()
-
-pdf(file.path(base_path, "c_Output/FigS1_Combined_map_length.pdf"), onefile = F, w = 11, h = 11)
-p_ml_combined
-dev.off()
-
-pdf(file.path(base_path, "c_Output/FigS2_Combined_mu.pdf"), onefile = F, w = 11, h = 11)
-p_mu_combined
-dev.off()
-
-
-
-
+# Set_2
+make_rmf_plots(d2)

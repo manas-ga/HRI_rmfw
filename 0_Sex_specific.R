@@ -100,11 +100,11 @@ blas_set_num_threads(4)
 ######### Parameters################
 ####################################
 
-Job_ID = "Set_2"
+Job_ID = "Set_3"
 record = TRUE
 compress_files=TRUE
 
-NE = 625                          # Ne during the forward simulation
+NE = 2500                          # Ne during the forward simulation
 SEQUENCE_LENGTH = 3e+5
 SAMPLE_SIZE = 500                     # Number of individuals to be sampled to measure relevant parameters
 END_GEN = 10*NE
@@ -113,11 +113,11 @@ NSIMS = 1
 NE_MU = 0.005 # For D. mel (Wang et al 2023; https://genome.cshlp.org/content/33/4/587?implicit-login=true%26242)
 MU = NE_MU/NE                            # Mutation rate (per site per genome)
 
-NE_R = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 0.00001, as.numeric(commandArgs(trailingOnly = TRUE)[1])) # Recombination rate 
+NE_R = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 0.1, as.numeric(commandArgs(trailingOnly = TRUE)[1])) # Recombination rate 
 R = NE_R/NE
 
 ### DFE related
-SCALE = 0.05
+SCALE = 0.005
 SHAPE = 0.3
 RHO = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 1, as.numeric(commandArgs(trailingOnly = TRUE)[2]))    # Degree of sex-specificity
 

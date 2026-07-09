@@ -2,11 +2,11 @@
 
 #$ -V
 #$ -cwd
-#$ -N Set_2		
+#$ -N Set_3		
 #$ -t 1-2500
 #$ -tc 100
-#$ -l h_rt=01:30:00
-#$ -l h_vmem=10g
+#$ -l h_rt=04:00:00
+#$ -l h_vmem=15g
 #$ -pe sharedmem 2
 #$ -j y
 #$ -o ~/std_out/
