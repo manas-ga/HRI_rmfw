@@ -100,11 +100,11 @@ blas_set_num_threads(4)
 ######### Parameters################
 ####################################
 
-Job_ID = "Set_3"
+Job_ID = "Set_4"
 record = TRUE
 compress_files=TRUE
 
-NE = 2500                          # Ne during the forward simulation
+NE = 8000                          # Ne during the forward simulation
 SEQUENCE_LENGTH = 3e+5
 SAMPLE_SIZE = 500                     # Number of individuals to be sampled to measure relevant parameters
 END_GEN = 10*NE
@@ -117,7 +117,7 @@ NE_R = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 0.1, as.numeric(commandA
 R = NE_R/NE
 
 ### DFE related
-SCALE = 0.005
+SCALE = 0.05
 SHAPE = 0.3
 RHO = ifelse(Sys.info()["nodename"]=="SCE-BIO-C06645", 1, as.numeric(commandArgs(trailingOnly = TRUE)[2]))    # Degree of sex-specificity
 
