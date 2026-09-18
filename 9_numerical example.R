@@ -4,6 +4,8 @@ library(ggplot2)
 library(matlib)
 library(latex2exp)
 
+output_path = "Manuscript_files/figures"
+
 ############################################
 ### Plot the condition for negative Cmfw ###
 ############################################
@@ -26,14 +28,23 @@ maxD = sqrt(l1*l2) # Maximum theoretical limit for D
 
 D12 = -(1-rho)*(l1*af/am + l2*am/af)/((1-rho)^2 + 1) # Theoretical condition for negative Cmfw (Equation 16)
 
-pdf("Manuscript_files/figures/Cmfw_negative_condition.pdf", onefile = FALSE, w = 5, h = 5)
+# Identify points which correspond to either SA or SC selection and also lie within the bounds for D12
+SA_rho = which(rho<1&D12>-maxD)
+SC_rho = which(rho>1&D12<maxD)
+
+pdf(file.path(output_path,"Cmfw_negative_condition.pdf"), onefile = FALSE, w = 5, h = 5)
 
 plot(D12 ~ rho, cex = 0.00001, xlab = expression(rho), ylab = expression(D[12]))
-polygon(x = c(rho, 2), y = c(D12, -maxD), col = "darkgrey", density = 10, lty = 4)
+polygon(x = c(rho[SA_rho], 1), y = c(D12[SA_rho], -maxD), col = "blue", density = 20, lty = 4)
+polygon(x = c(rho[SC_rho], 1), y = c(D12[SC_rho], maxD), col = "red", density = 20, lty = 4)
 abline(-maxD, 0, lty = 2, lwd = 2)
 abline(maxD, 0, lty = 2, lwd = 2)
 abline(v=1, lty = 1, lwd = 1, col = "grey")
 abline(h=0, lty = 1, lwd = 1, col = "grey")
+
+points(D12 ~ rho, cex = 0.00001, xlab = expression(rho), ylab = expression(D[12]))
+
+
 
 # plot two example points to be explored in more detail below
 D_examples = c(-0.005, 0.005)
@@ -56,8 +67,7 @@ geometric_plots_rmf = function(l1=l1, l2=l2, # genetic diversities at the two lo
                                am, 
                                rho, # degree of sex bias (rho=1: greatest bias = complete sex-limited expression; rho = 0: no bias; rho>1: sexual antagonism)
                                D,
-                               file_suffix, # Suffix attached to the filename
-                               output_path = "Manuscript_files/figures"
+                               labels # a vector of three labels for the tree plots
                                ){
 
 # Construct the sex-specific alphas
@@ -127,11 +137,7 @@ phi = acos(sum(alpha_f_proj2*alpha_m_proj2)/sqrt(sum(alpha_f_proj2*alpha_f_proj2
 V1 = V[,1]*sqrt(eigenL$values[1])
 V2 = V[,2]*sqrt(eigenL$values[2])
 
-pdf(file.path(output_path, paste0("Cmfw_geometric_", file_suffix, ".pdf")), w = 12, h = 12)
-#pdf("Manuscript_files/figures/Cmfw_geometric.pdf", w = 12, h = 12)
-par(mfrow = c(2,2),
-    mar = c(5, 5, 5, 5),   # inner margins (each plot)
-    oma = c(1, 1, 1, 1))
+
 
 ### plot A ###
 
@@ -140,35 +146,39 @@ plot(c(-0.02, 0.02), c(-0.02, 0.02), type = "n", xlab = "Locus 1", ylab = "Locus
 abline(h = 0, v = 0, col = "darkgray", lty = 3) # Add coordinate axes
 vectors(rbind(alpha_f, alpha_m), col = c("black", "black"), lwd =1, cex.lab = 3, labels = c(expression(alpha[f]), expression(alpha[m])))
 vectors(rbind(V1, V2), col = c("darkgray", "darkgray"), lwd =1, cex.lab = 3, labels = c(expression(V[1]), expression(V[2])), lty=5)
-mtext("A", side = 3, line = 1, adj = -0.15, cex = 2, font = 2)
+mtext(labels[1], side = 3, line = 1, adj = -0.18, cex = 2, font = 2)
+
 
 ### plot B ###
-
-# Plot rotated alpha_m and alpha_f
-plot(c(-0.02, 0.02), c(-0.02, 0.02), type = "n", xlab = TeX(paste0("Eigenvector A ($\\lambda_A = $", Lambda[1], ")")), ylab = TeX(paste0("Eigenvector B ($\\lambda_B = $", Lambda[2], ")")), asp = 1, cex.lab = 2, cex.axis = 2, main = TeX(paste0("\\theta = ", round(theta, 2))), cex.main = 2)
-abline(h = 0, v = 0, col = "darkgray", lty = 5) # Add coordinate axes
-vectors(rbind(alpha_f_proj1, alpha_m_proj1), col = c("black", "black"), lwd =1, cex.lab = 3, labels = c(expression(alpha[f]^"'"), expression(alpha[m]^"'")))
-mtext("B", side = 3, line = 1, adj = -0.15, cex = 2, font = 2)
-
-### plot C ###
 
 # Plot rotated and scaled alpha_m and alpha_f
 plot(c(-0.002, 0.002), c(-0.002, 0.002), type = "n", xlab = TeX(paste0("Eigenvector A ($\\lambda_A = $", Lambda[1], ")")), ylab = TeX(paste0("Eigenvector B ($\\lambda_B = $", Lambda[2], ")")), asp = 1, cex.lab = 2, cex.axis = 2, main = TeX(paste0("\\varphi = ", round(phi, 2))), cex.main = 2)
 abline(h = 0, v = 0, col = "darkgray", lty = 5) # Add coordinate axes
-vectors(rbind(alpha_f_proj2, alpha_m_proj2), col = c("black", "black"), lwd =1, cex.lab = 3, labels = c(expression(alpha[f]^"''"), expression(alpha[m]^"''")))
-mtext("C", side = 3, line = 1, adj = -0.15, cex = 2, font = 2)
 
-### plot D ###
+vectors(rbind(alpha_f_proj1/5, alpha_m_proj1/5), col = c("black", "black"), lwd =1, cex.lab = 3, labels = c(expression(alpha[f]^"'"), expression(alpha[m]^"'")))
+
+vectors(rbind(alpha_f_proj2, alpha_m_proj2), col = c("darkgrey", "darkgrey"), lwd =1, cex.lab = 3, labels = c(expression(alpha[f]^"''"), expression(alpha[m]^"''")))
+mtext(labels[2], side = 3, line = 1, adj = -0.18, cex = 2, font = 2)
+
+
+### plot C ###
 
 barplot(height = c(cmf_genic, cmf_LD, cmf), names.arg = c(expression(C["mf,w"]^"(a)"), expression(C["mf,w"]^"(d)"), expression(C["mf,w"]^"(A)")), density = 20, width = 0.2, xlim = c(0,1), space = 0.5, cex.lab = 1.6, cex.axis = 1.8, cex.names = 2.5, las = 2)
 abline(0,0, lty = 1)
-mtext("D", side = 3, line = 1, adj = -0.15, cex = 2, font = 2)
-dev.off()
+mtext(labels[3], side = 3, line = 1, adj = -0.18, cex = 2, font = 2)
+
 
 return(list(rmf = rmf, theta=theta, phi=phi, cmf_genic=cmf_genic, cmf_LD=cmf_LD, cmf=cmf))
 
 
 }
+
+pdf(file.path(output_path, paste0("Cmfw_geometric.pdf")), w = 15, h = 12)
+
+par(mfrow = c(2,3),
+    mar = c(10, 5, 5, 5),   # inner margins (each plot)
+    oma = c(1, 1, 5, 1))
+
 # We select a specific case in the above case
 
 # rho determines the degree of sex-bias (rho=1: greatest bias = complete sex-limited expression; rho = 0: no bias; rho>1: sexual antagonism)
@@ -176,9 +186,18 @@ return(list(rmf = rmf, theta=theta, phi=phi, cmf_genic=cmf_genic, cmf_LD=cmf_LD,
 ### Example 1:
 # Sexually concordant selection with negative LD
 
-geometric_plots_rmf(l1 = l1, l2 = l2, af = af, am = am, rho = rho_examples[1], D = D_examples[1], file_suffix = "concordant")
+geometric_plots_rmf(l1 = l1, l2 = l2, af = af, am = am, rho = rho_examples[1], D = D_examples[1], labels = c("A", "B", "C"))
 
-### Example 1:
+### Example 2:
 # Sexually antagonistic selection with negative LD
 
-geometric_plots_rmf(l1 = l1, l2 = l2, af = af, am = am, rho = rho_examples[2], D = D_examples[2], file_suffix = "antagonistic")
+geometric_plots_rmf(l1 = l1, l2 = l2, af = af, am = am, rho = rho_examples[2], D = D_examples[2], c("D", "E", "F"))
+
+## Add row titles
+mtext("Sexually concordant selection & negative LD", side = 3, outer = TRUE,
+      line = 1, adj = 0.5, cex = 2.5, font = 2)
+
+
+mtext("Sexually antagonistic selection & positive LD", side = 1, outer = TRUE,  line = -44, adj = 0.5, cex = 2.5, font = 2)
+
+dev.off()
