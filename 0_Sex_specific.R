@@ -287,7 +287,7 @@ for (sim in 1:NSIMS){
   
   message("Calculating L in the parents' generation...")
   
-  L = cov(c_ind/2)*(n_individuals-1)/(n_individuals)
+  L = cov(c_ind/2)*(n_individuals-1)/(n_individuals) # Dividing by 2 because we have defined alphas in terms of proportions
   
   female_vA[sim] = t(female_alpha)%*%L%*%female_alpha
   female_vA_genic[sim] = t(female_alpha)%*%diag(diag(L))%*%female_alpha
