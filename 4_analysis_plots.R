@@ -69,7 +69,7 @@ d4 = read.csv(file.path(base_path, "Manuscript_files/combined_data/Set_4_output.
 
 # combine the data with large effect sizes
 d_main = rbind(d1, d2, d3, d4)
-d_main$nsps = d_main$n_sites_f + d_main$n_sites_female
+d_main$nsnps = d_main$n_sites_f + d_main$n_sites_female
 d_main$NE_R = as.factor(d_main$NE*d_main$R)
 
 # remove simulations with extremely low recombination rates
@@ -82,8 +82,14 @@ d_main$rmf_genic = d_main$covmf_genic/sqrt(d_main$male_vA_genic*d_main$female_vA
 ### function to make rmf_plots ###
 
 make_rmf_plots = function(d, # data
-                          font_size = 15,
                           labels){ # a vector of three labels (eg. c("A", "B", "C"))
+  
+  message("Excluding extreme simulations with rmf smaller than -0.9..")
+  excluded_sims = which(d$rmf <= -0.9)
+  message(paste0(length(excluded_sims), " simulations excluded..."))
+  
+  if(length(excluded_sims>0)){d = d[-excluded_sims,]}
+  
   
   ################
   ### rmf plot ###
@@ -96,7 +102,106 @@ make_rmf_plots = function(d, # data
     labs(y = TeX("$r^{(A)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
-
+  
+  ###############################################################
+  ### Distributions of genic and Disequilibrium (co)variances ###
+  ###############################################################
+  
+  # We want the following three plots to have the same y lims
+  
+  covmf_lower = min(c(d$covmf, d$covmf_genic, d$covmf - d$covmf_genic))
+  covmf_upper = max(c(d$covmf, d$covmf_genic, d$covmf - d$covmf_genic))
+  
+  p_covmf_genic = ggplot(d, aes(y = covmf_genic, fill = NE_R, x = as.factor(RHO))) +
+    theme_bw() + ylim(covmf_lower, covmf_upper) +
+    geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
+    geom_boxplot() + 
+    labs(y = TeX("$C^{(a)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
+    theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
+  
+  p_covmf_d = ggplot(d, aes(y = covmf - covmf_genic, fill = NE_R, x = as.factor(RHO))) +
+    theme_bw() + ylim(covmf_lower, covmf_upper) + 
+    geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
+    geom_boxplot() + 
+    labs(y = TeX("$C^{(d)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
+    theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
+  
+  p_covmf = ggplot(d, aes(y = covmf, fill = NE_R, x = as.factor(RHO))) +
+    theme_bw() + ylim(covmf_lower, covmf_upper) +
+    geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
+    geom_boxplot() + 
+    labs(y = TeX("$C^{(A)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
+    theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
+  
+  ###############
+  
+  female_vA_lower = min(c(d$female_vA, d$female_vA_genic, d$female_vA - d$female_vA_genic))
+  female_vA_upper = max(c(d$female_vA, d$female_vA_genic, d$female_vA - d$female_vA_genic))
+  
+  p_female_vA_genic = ggplot(d, aes(y = female_vA_genic, fill = NE_R, x = as.factor(RHO))) +
+    theme_bw() + ylim(female_vA_lower, female_vA_upper) +
+    geom_boxplot() + 
+    labs(y = TeX("$V^{(a)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
+    theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
+  
+  p_female_vA_d = ggplot(d, aes(y = female_vA - female_vA_genic, fill = NE_R, x = as.factor(RHO))) +
+    theme_bw() + ylim(female_vA_lower, female_vA_upper) +
+    geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
+    geom_boxplot() + 
+    labs(y = TeX("$V^{(d)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
+    theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
+  
+  p_female_vA = ggplot(d, aes(y = female_vA, fill = NE_R, x = as.factor(RHO))) +
+    theme_bw() + ylim(female_vA_lower, female_vA_upper) +
+    geom_boxplot() + 
+    labs(y = TeX("$V^{(A)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
+    theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
+  
+  
+  ###############
+  
+  male_vA_lower = min(c(d$male_vA, d$male_vA_genic, d$male_vA - d$male_vA_genic))
+  male_vA_upper = max(c(d$male_vA, d$male_vA_genic, d$male_vA - d$male_vA_genic))
+  
+  p_male_vA_genic = ggplot(d, aes(y = male_vA_genic, fill = NE_R, x = as.factor(RHO))) +
+    theme_bw() + ylim(male_vA_lower, male_vA_upper) +
+    geom_boxplot() + 
+    labs(y = TeX("$V^{(a)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
+    theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
+  
+  p_male_vA_d = ggplot(d, aes(y = male_vA - male_vA_genic, fill = NE_R, x = as.factor(RHO))) +
+    theme_bw() + ylim(male_vA_lower, male_vA_upper) +
+    geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
+    geom_boxplot() + 
+    labs(y = TeX("$V^{(d)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
+    theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
+  
+  p_male_vA = ggplot(d, aes(y = male_vA, fill = NE_R, x = as.factor(RHO))) +
+    theme_bw() + ylim(male_vA_lower, male_vA_upper) +
+    geom_boxplot() + 
+    labs(y = TeX("$V^{(A)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
+    theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
+  
+  #########################
+  ### segregating sites ###
+  #########################
+  
+  p_sites = ggplot(d, aes(y = n_sites_female+n_sites_male, fill = NE_R, x = as.factor(RHO))) +
+    theme_bw() + 
+    geom_boxplot() + 
+    labs(y = "Number of segregating sites", fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
+    theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
+  p_sites
   
   #######################################
   ### Median genic/genetic covariance ###
@@ -123,6 +228,8 @@ make_rmf_plots = function(d, # data
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
+  
+
  
   #########################
   ### Negative fraction ###
@@ -135,7 +242,7 @@ make_rmf_plots = function(d, # data
   }
   
   # Aggregate data for NE, RHO and NE_R
-  d_neg = aggregate(covmf ~ NE_R + RHO + NE, data = d, FUN = calc_negative_fraction)
+  d_neg = aggregate(covmf ~ NE_R + RHO + NE + SCALE, data = d, FUN = calc_negative_fraction)
   
   p_neg = ggplot(d_neg, aes(y = covmf, x = RHO, color = NE_R)) +
     theme_bw() + 
@@ -144,77 +251,111 @@ make_rmf_plots = function(d, # data
     labs(y = TeX("Fraction sims with $r^{(A)}_{mf,w}<0$"), color = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
-
-  p_rmf
-  p_cmf_med
-  p_neg
-  
   #########################
   ### combine the plots ###
   #########################
   
-  p = plot_grid(p_rmf + theme(legend.position = "none"), #
-                p_cmf_med + theme(legend.position = "none"), 
+  # Main plot 
+  # Main plot can be independent in a 2*2 grid
+  # Or it can be combined with main plots of other sets, in which case it has to be a grid of 1*4
+  
+  plot1 = plot_grid(p_rmf + theme(legend.position = "none"), #
                 p_neg + theme(legend.position = "none"), 
-                ncol = 3, labels = labels,
-                rel_widths = c(1, 1.1, 1))
+                p_cmf_med + theme(legend.position = "none"),
+                p_sites + theme(legend.position = "none"),
+                ncol = 4, labels = labels,
+                rel_widths = c(1, 1, 1.1, 1))
+  plot1_independent = plot_grid(p_rmf + theme(legend.position = "none"), #
+                    p_neg + theme(legend.position = "none"), 
+                    p_cmf_med + theme(legend.position = "none"),
+                    p_sites + theme(legend.position = "none"),
+                    ncol = 2, labels = "AUTO",
+                    rel_widths = c(1, 1, 1.1, 1))
   
   # title
-  title = ggdraw() + draw_label(TeX(paste0("$N_e = $", unique(d$NE), ", $E[eta] = $",  unique(d$SCALE)*unique(d$SHAPE))), hjust = 0.5, size = font_size*1.5)
+  title = ggdraw() + draw_label(TeX(paste0("$N_e = $", unique(d$NE), ", $E[eta] = $",  -unique(d$SCALE)*unique(d$SHAPE))), hjust = 0.5, size = font_size*1.5)
   
   # Extract legend
   
-  legend = get_plot_component(p_cmf_med + guides(color = guide_legend(nrow = 1)) + theme(legend.position = "bottom"), "guide-box-bottom") 
+  legend1 = get_plot_component(p_cmf_med + guides(color = guide_legend(nrow = 1)) + theme(legend.position = "bottom"), "guide-box-bottom") 
+  
   
   # Add title and legend
-  p = plot_grid(title, p, ncol = 1, rel_heights = c(0.1,1))
+  plot1 = plot_grid(title, plot1, ncol = 1, rel_heights = c(0.1,1))
+  plot1_independent = plot_grid(title, plot1_independent, legend1, ncol = 1, rel_heights = c(0.1,2, 0.1))
+  
+  # Secondary plots
+  
+  plot2 = plot_grid(p_covmf_genic + theme(legend.position = "none"), p_covmf_d + theme(legend.position = "none"), p_covmf + theme(legend.position = "none"),
+                 p_female_vA_genic + theme(legend.position = "none"), p_female_vA_d + theme(legend.position = "none"), p_female_vA + theme(legend.position = "none"),
+                 p_male_vA_genic + theme(legend.position = "none"), p_male_vA_d + theme(legend.position = "none"), p_male_vA + theme(legend.position = "none"),
+                 ncol = 3, labels = "AUTO")
+  
+  # Extract legend
+  
+  legend2 = get_plot_component(p_covmf + guides(color = guide_legend(nrow = 1)) + theme(legend.position = "bottom"), "guide-box-bottom") 
+  
+  
+  # Add title and legend
+  plot2 = plot_grid(title, plot2, legend2, ncol = 1, rel_heights = c(0.1,1.5, 0.1))
   
  
-  return(list(plot=p, legend=legend))
+  return(list(plot1=plot1, plot1_independent=plot1_independent, plot2=plot2, legend1=legend1))
   
 }
 
-
+# Set 1: Ne = 2500, scale = 0.05
+d_2500_0.05 = d_main[d_main$NE==2500&d_main$SCALE==0.05,]
+p_2500_0.05 = make_rmf_plots(d_2500_0.05, labels = c("A", "B", "C", "D"))
 
 # Set 2: Ne = 625, scale = 0.05
-p2 = make_rmf_plots(d_main[d_main$NE==625&d_main$SCALE==0.05,], labels = c("A", "B", "C"))
-
-# Set 1: Ne = 2500, scale = 0.05
-p1 = make_rmf_plots(d_main[d_main$NE==2500&d_main$SCALE==0.05,], labels = c("A", "B", "C"))
-
-# Set 4: Ne = 8000, scale = 0.05
-p4 = make_rmf_plots(d_main[d_main$NE==8000&d_main$SCALE==0.05,], labels = c("D", "E", "F"))
+d_625_0.05 = d_main[d_main$NE==625&d_main$SCALE==0.05,]
+p_625_0.05 = make_rmf_plots(d_625_0.05, labels = c("E", "F", "G", "H"))
 
 # Set 3: Ne = 2500, scale = 0.005
-p3 = make_rmf_plots(d_main[d_main$NE==2500&d_main$SCALE==0.005,], labels = c("D", "E", "F"))
+d_2500_0.005 = d_main[d_main$NE==2500&d_main$SCALE==0.005,]
+p_2500_0.005 = make_rmf_plots(d_2500_0.005, labels = c("I", "J", "K", "L"))
+
+# Set 4: Ne = 8000, scale = 0.05
+d_8000_0.05 = d_main[d_main$NE==8000&d_main$SCALE==0.05,]
+p_8000_0.05 = make_rmf_plots(d_8000_0.05, labels = c("M", "N", "O", "P"))
+
+main_rmfw_plot = p_2500_0.05$plot1_independent
+
+supp_rmfw_plot = plot_grid(p_2500_0.05$plot1, p_625_0.05$plot1, p_2500_0.005$plot1,p_8000_0.05$plot1,  p_2500_0.05$legend1, ncol = 1, rel_heights = c(1,1,1,1,0.1))
 
 
 
-p_combined_main = plot_grid(p2$plot, p4$plot, p1$legend, ncol = 1, rel_heights = c(1,1,0.1))
-
-p_combined_supp = plot_grid(p1$plot, p3$plot, p1$legend, ncol = 1, rel_heights = c(1,1,0.1))
-
-
-
-pdf(file = file.path(output_path, "main_rmfw_plot.pdf"), onefile = FALSE, h = 8, w = 12)
-plot(p_combined_main)
+pdf(file = file.path(output_path, "main_rmfw_plot.pdf"), onefile = FALSE, h = 8, w = 8)
+plot(main_rmfw_plot)
 dev.off()
 
-pdf(file = file.path(output_path, "supp_rmfw_plot.pdf"), onefile = FALSE, h = 8, w = 12)
-plot(p_combined_supp)
+pdf(file = file.path(output_path, "supp_rmfw_plot.pdf"), onefile = FALSE, h = 16, w = 16)
+plot(supp_rmfw_plot)
 dev.off()
 
-###############
-### Plot vA ###
-###############
+pdf(file = file.path(output_path, "supp_distributions_2500_0.05.pdf"), onefile = FALSE, h = 12, w = 14)
+plot(p_2500_0.05$plot2)
+dev.off()
 
-#################################################
-### Plotting breeding values for extreme sims ###
-#################################################
+pdf(file = file.path(output_path, "supp_distributions_625_0.05.pdf"), onefile = FALSE, h = 12, w = 14)
+plot(p_625_0.05$plot2)
+dev.off()
 
-# Some simulations exhibit extremely negative Cmfw at low recombination rates
+pdf(file = file.path(output_path, "supp_distributions_2500_0.005.pdf"), onefile = FALSE, h = 12, w = 14)
+plot(p_2500_0.005$plot2)
+dev.off()
 
-# Plotting breeding values of log male and female fitness for each genome
+pdf(file = file.path(output_path, "supp_distributions_8000_0.05.pdf"), onefile = FALSE, h = 12, w = 14)
+plot(p_8000_0.05$plot2)
+dev.off()
+
+
+
+#####################################################
+### Plotting diagnostic plots for individual sims ###
+#####################################################
+
 
 make_diagnostic_plots = function(Set_ID, SAMPLE_SIZE=500, sim=1){
   
@@ -324,6 +465,14 @@ make_diagnostic_plots = function(Set_ID, SAMPLE_SIZE=500, sim=1){
   
   # A. PCA plots
   
+  pc1_pc2_plot = ggplot(pca_data, aes(y = PC2, x = PC1)) + 
+    geom_point(size = 0.2) + theme_bw() + theme(text = element_text(size = font_size)) +
+    labs(y = paste0("PC2 (", var_frac[2], "%)"), x = paste0("PC1 (", var_frac[1], "%)"))
+  
+  hist_pc1 = ggplot(pca_data[pca_data$Sex=="F",], aes(PC1)) + # Since PCA data is replicated one below another to plot sex-specific fintess
+    geom_histogram(bins = 30) + theme_bw() + theme(text = element_text(size = font_size)) +
+    labs(x = paste0("PC1 (", var_frac[1], "%)"))
+  
   pc1_plot = ggplot(pca_data, aes(y = logW, x = PC1, color = Sex)) + 
     geom_point(size = 0.2) + theme_bw() + theme(text = element_text(size = font_size)) +
     labs(y = "logW of haploid genomes", x = paste0("PC1 (", var_frac[1], "%)"))
@@ -381,7 +530,7 @@ make_diagnostic_plots = function(Set_ID, SAMPLE_SIZE=500, sim=1){
     geom_point(size = 0.1) + theme_bw() + theme(text = element_text(size = font_size)) +
     labs(y = "Derived allele frequency", x = "Effect size on log male fitness")
   
-  diagnostic_plots = plot_grid(pc1_plot, pc2_plot, pc3_plot, plot_mflogW_genome,
+  diagnostic_plots = plot_grid(pc1_pc2_plot, hist_pc1, pc1_plot, plot_mflogW_genome,
                               hist_logW_f_genome, hist_logW_f, hist_logW_m_genome, hist_logW_m,
                               plot_p_pos, hist_p, plot_p_female_eta, plot_p_male_eta,
                               ncol = 4,
@@ -399,33 +548,41 @@ make_diagnostic_plots = function(Set_ID, SAMPLE_SIZE=500, sim=1){
 }
 
 
-### Selecting extreme simulations for NE = 625 and three different values of RHO
+### Diagnostic plots for four representative simulations ###
 
-d_0.8 = d_main[d_main$NE==625&d_main$RHO==0.8,]
-d_0.9 = d_main[d_main$NE==625&d_main$RHO==0.9,]
-d_1.0 = d_main[d_main$NE==625&d_main$RHO==1.0,]
-d_1.1 = d_main[d_main$NE==625&d_main$RHO==1.1,]
-d_1.2 = d_main[d_main$NE==625&d_main$RHO==1.2,]
+# 1. Typical simulation with concordant selection (NeR = 0.01)
+# 2. Typical simulation with concordant selection (NeR = 0.0001)
+# 3. Extreme simulation with antagonistic selection (without male beneficial homozygotes)
+# 4. Extreme simulation with antagonistic selection (without female beneficial homozygotes)
 
-d_0.8_extreme = d_0.8[d_0.8$covmf==min(d_0.8$covmf),]
-d_0.9_extreme = d_0.9[d_0.9$covmf==min(d_0.9$covmf),]
-d_1.0_extreme = d_1.0[d_1.0$covmf==min(d_1.0$covmf),]
-d_1.1_extreme = d_1.1[d_1.1$covmf==min(d_1.1$covmf),]
-d_1.2_extreme = d_1.2[d_1.2$covmf==min(d_1.2$covmf),]
+### Subset data for typical simulations
 
-bv_plot_0.8 = make_diagnostic_plots(Set_ID=d_0.8_extreme$Set_ID)
-bv_plot_0.9 = make_diagnostic_plots(Set_ID=d_0.9_extreme$Set_ID)
-bv_plot_1.0 = make_diagnostic_plots(Set_ID=d_1.0_extreme$Set_ID)
-bv_plot_1.1 = make_diagnostic_plots(Set_ID=d_1.1_extreme$Set_ID)
-bv_plot_1.2 = make_diagnostic_plots(Set_ID=d_1.2_extreme$Set_ID)
+d_typical = d_main[d_main$NE==625&d_main$NE_R==0.01&d_main$RHO==1.2,]
+# Select one sim
+d_typical = d_typical[d_typical$nsnps==max(d_typical$nsnps),] # for demonstration choosing the sim with the most SNPs
 
-pdf(file.path(output_path, "Diagnostic_plots_extreme_sims.pdf"), w=18, h = 12)
-plot(bv_plot_0.8$diagnostic_plot)
-plot(bv_plot_0.9$diagnostic_plot)
-plot(bv_plot_1.0$diagnostic_plot)
-plot(bv_plot_1.1$diagnostic_plot)
-plot(bv_plot_1.2$diagnostic_plot)
+d_extreme = d_main[d_main$NE==625&d_main$NE_R==0.0001&d_main$RHO==1.2&d_main$rmf<=-0.95,]
+# Select one sim with only female beneficial homozygotes and one sim with only male beneficial homozygotes
+
+d_extreme_f = d_extreme[d_extreme$male_vA>d_extreme$female_vA,]
+d_extreme_f = d_extreme_f[d_extreme_f$nsnps==max(d_extreme_f$nsnps),] # for demonstration choosing the sim with the most SNPs
+
+d_extreme_m = d_extreme[d_extreme$male_vA<d_extreme$female_vA,]
+d_extreme_m = d_extreme_m[d_extreme_m$nsnps==max(d_extreme_m$nsnps),] # for demonstration choosing the sim with the most SNPs
+
+plot_typical_sim = make_diagnostic_plots(Set_ID = d_typical$Set_ID)
+plot_extreme_sim_f = make_diagnostic_plots(Set_ID = d_extreme_f$Set_ID)
+plot_extreme_sim_m = make_diagnostic_plots(Set_ID = d_extreme_m$Set_ID)
+
+
+pdf(file.path(output_path, "Sim_detailed_plots_typical.pdf"), w=18, h = 12)
+plot_typical_sim$diagnostic_plot
 dev.off()
 
-bv_plot_random = make_diagnostic_plots(d_main$Set_ID[sample(1:nrow(d_main), 1)])
+pdf(file.path(output_path, "Sim_detailed_plots_extreme_f.pdf"), w=18, h = 12)
+plot_extreme_sim_f$diagnostic_plot
+dev.off()
 
+pdf(file.path(output_path, "Sim_detailed_plots_extreme_m.pdf"), w=18, h = 12)
+plot_extreme_sim_m$diagnostic_plot
+dev.off()
