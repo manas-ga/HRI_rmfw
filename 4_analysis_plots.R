@@ -12,7 +12,7 @@ rm(list = ls())
 if(grepl("ecdf.ed.ac.uk", Sys.info()["nodename"])){
   base_path = "/home/msamant/HRI_rmfw"
   file_storage_path = "/exports/eddie/scratch/msamant/HRI_rmfw"
-  output_path = file.path(base_path, "Manuscript_files/figures")
+  output_path = file.path(base_path, "Manuscript_files/figures/reparam")
 }
 
 ### On Manas's PC
@@ -99,7 +99,7 @@ make_rmf_plots = function(d, # data
     theme_bw() + 
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
-    labs(y = TeX("$r^{(A)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("$r^{(A)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
@@ -116,7 +116,7 @@ make_rmf_plots = function(d, # data
     theme_bw() + ylim(covmf_lower, covmf_upper) +
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
-    labs(y = TeX("$C^{(a)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("$C^{(a)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
@@ -124,7 +124,7 @@ make_rmf_plots = function(d, # data
     theme_bw() + ylim(covmf_lower, covmf_upper) + 
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
-    labs(y = TeX("$C^{(d)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("$C^{(d)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
@@ -132,7 +132,7 @@ make_rmf_plots = function(d, # data
     theme_bw() + ylim(covmf_lower, covmf_upper) +
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
-    labs(y = TeX("$C^{(A)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("$C^{(A)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
@@ -144,7 +144,7 @@ make_rmf_plots = function(d, # data
   p_female_vA_genic = ggplot(d, aes(y = female_vA_genic, fill = NE_R, x = as.factor(RHO))) +
     theme_bw() + ylim(female_vA_lower, female_vA_upper) +
     geom_boxplot() + 
-    labs(y = TeX("$V^{(a)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("$V^{(a)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
@@ -152,14 +152,14 @@ make_rmf_plots = function(d, # data
     theme_bw() + ylim(female_vA_lower, female_vA_upper) +
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
-    labs(y = TeX("$V^{(d)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("$V^{(d)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
   p_female_vA = ggplot(d, aes(y = female_vA, fill = NE_R, x = as.factor(RHO))) +
     theme_bw() + ylim(female_vA_lower, female_vA_upper) +
     geom_boxplot() + 
-    labs(y = TeX("$V^{(A)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("$V^{(A)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
@@ -172,7 +172,7 @@ make_rmf_plots = function(d, # data
   p_male_vA_genic = ggplot(d, aes(y = male_vA_genic, fill = NE_R, x = as.factor(RHO))) +
     theme_bw() + ylim(male_vA_lower, male_vA_upper) +
     geom_boxplot() + 
-    labs(y = TeX("$V^{(a)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("$V^{(a)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
@@ -180,14 +180,14 @@ make_rmf_plots = function(d, # data
     theme_bw() + ylim(male_vA_lower, male_vA_upper) +
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
-    labs(y = TeX("$V^{(d)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("$V^{(d)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
   p_male_vA = ggplot(d, aes(y = male_vA, fill = NE_R, x = as.factor(RHO))) +
     theme_bw() + ylim(male_vA_lower, male_vA_upper) +
     geom_boxplot() + 
-    labs(y = TeX("$V^{(A)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("$V^{(A)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
@@ -198,7 +198,7 @@ make_rmf_plots = function(d, # data
   p_sites = ggplot(d, aes(y = n_sites_female+n_sites_male, fill = NE_R, x = as.factor(RHO))) +
     theme_bw() + 
     geom_boxplot() + 
-    labs(y = "Number of segregating sites", fill = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = "Number of segregating sites", fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   p_sites
@@ -224,7 +224,7 @@ make_rmf_plots = function(d, # data
     geom_point(position = position_dodge(width = 0.1), size = 2) + 
     scale_shape_manual(values = c(4, 17)) +
     geom_line(aes(group = interaction(RHO, NE_R)), position = position_dodge(width = 0.1)) +
-    labs(y = TeX("Median $C^{(A)}_{mf,w}$ or $C^{(a)}_{mf,w}$"), color = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) +
+    labs(y = TeX("Median $C^{(A)}_{mf,w}$ or $C^{(a)}_{mf,w}$"), color = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
@@ -248,7 +248,7 @@ make_rmf_plots = function(d, # data
     theme_bw() + 
     geom_point(position = position_dodge(width = 0.05), size = 2) +
     theme(text = element_text(size = font_size)) +
-    labs(y = TeX("Fraction sims with $r^{(A)}_{mf,w}<0$"), color = TeX("$N_er$"), x = TeX("SC selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SA selection")) + theme(legend.position = "bottom") +
+    labs(y = TeX("Fraction sims with $r^{(A)}_{mf,w}<0$"), color = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
   #########################
@@ -430,8 +430,8 @@ make_diagnostic_plots = function(Set_ID, SAMPLE_SIZE=500, sim=1){
   # First select the vector of effect sizes
   eta = (mutations_0$s)
   
-  female_loci = ifelse(mutations_0$Mutation_type == "m2", 1, ifelse(mutations_0$Mutation_type == "m3", (1-RHO), 0))
-  male_loci = ifelse(mutations_0$Mutation_type == "m3", 1, ifelse(mutations_0$Mutation_type == "m2", (1-RHO), 0))
+  female_loci = ifelse(mutations_0$Mutation_type == "m2", 1, ifelse(mutations_0$Mutation_type == "m3", (RHO), 0))
+  male_loci = ifelse(mutations_0$Mutation_type == "m3", 1, ifelse(mutations_0$Mutation_type == "m2", (RHO), 0))
   
   female_eta = eta*female_loci
   male_eta = eta*male_loci
@@ -557,11 +557,11 @@ make_diagnostic_plots = function(Set_ID, SAMPLE_SIZE=500, sim=1){
 
 ### Subset data for typical simulations
 
-d_typical = d_main[d_main$NE==625&d_main$NE_R==0.01&d_main$RHO==1.2,]
+d_typical = d_main[d_main$NE==625&d_main$NE_R==0.01&d_main$RHO==-0.2,]
 # Select one sim
 d_typical = d_typical[d_typical$nsnps==max(d_typical$nsnps),] # for demonstration choosing the sim with the most SNPs
 
-d_extreme = d_main[d_main$NE==625&d_main$NE_R==0.0001&d_main$RHO==1.2&d_main$rmf<=-0.95,]
+d_extreme = d_main[d_main$NE==625&d_main$NE_R==0.0001&d_main$RHO==-0.2&d_main$rmf<=-0.95,]
 # Select one sim with only female beneficial homozygotes and one sim with only male beneficial homozygotes
 
 d_extreme_f = d_extreme[d_extreme$male_vA>d_extreme$female_vA,]

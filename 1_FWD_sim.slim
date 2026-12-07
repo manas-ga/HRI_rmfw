@@ -10,7 +10,7 @@ initialize()
 		defineConstant("SAMPLE_SIZE", 500);
                 defineConstant("SHAPE", 0.3);
                 defineConstant("Set_ID", "test");
-                defineConstant("RHO", 0.9);
+                defineConstant("RHO", 0.1);
 		
 	}
 	
@@ -58,8 +58,8 @@ mutationEffect(m3)
 		males = inds[inds.sex == "M"];
 		
 		// Sum of all the etas  in each individuals genomes to obtain log fitness
-		phenotypes_female = females.sumOfMutationsOfType(m2)/2 + (1-RHO)*females.sumOfMutationsOfType(m3)/2 + rnorm(length(females), 0, 1);
-		phenotypes_male = males.sumOfMutationsOfType(m3)/2 + (1-RHO)*males.sumOfMutationsOfType(m2)/2 + rnorm(length(males), 0, 1);
+		phenotypes_female = females.sumOfMutationsOfType(m2)/2 + (RHO)*females.sumOfMutationsOfType(m3)/2 + rnorm(length(females), 0, 1);
+		phenotypes_male = males.sumOfMutationsOfType(m3)/2 + (RHO)*males.sumOfMutationsOfType(m2)/2 + rnorm(length(males), 0, 1);
 		
 		// Calculate absolute fitness
 		females.fitnessScaling = exp(phenotypes_female);

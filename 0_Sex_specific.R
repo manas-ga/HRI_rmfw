@@ -270,8 +270,8 @@ for (sim in 1:NSIMS){
   # First select the vector of effect sizes
   eta = (mutations_0$s)
   
-  female_loci = ifelse(mutations_0$Mutation_type == "m2", 1, ifelse(mutations_0$Mutation_type == "m3", (1-RHO), 0))
-  male_loci = ifelse(mutations_0$Mutation_type == "m3", 1, ifelse(mutations_0$Mutation_type == "m2", (1-RHO), 0))
+  female_loci = ifelse(mutations_0$Mutation_type == "m2", 1, ifelse(mutations_0$Mutation_type == "m3", RHO, 0))
+  male_loci = ifelse(mutations_0$Mutation_type == "m3", 1, ifelse(mutations_0$Mutation_type == "m2", RHO, 0))
   
   female_eta = eta*female_loci
   male_eta = eta*male_loci

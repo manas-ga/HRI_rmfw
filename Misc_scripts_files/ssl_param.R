@@ -11,7 +11,7 @@ nsims = 100 # Number of simulations for each parameter combination
 
 # Different levels of the two parameters
 NE_R_list = c(1e-5, 1e-4, 1e-3, 1e-2, 1e-1)
-RHO_list = c(0.8, 0.9, 1.0, 1.1, 1.2)
+RHO_list = c(-0.2, -0.1, 0.0, 0.1, 0.2)
 
 
 # Create a full factorial grid of these two params

@@ -4,7 +4,27 @@ library(ggplot2)
 library(matlib)
 library(latex2exp)
 
-output_path = "Manuscript_files/figures"
+### On Manas's PC
+
+if(Sys.info()["nodename"]=="SCE-BIO-C06645"){
+  
+  if(Sys.info()["sysname"]=="Linux"){
+    
+    base_path = "/mnt/c/Users/msamant/Documents/GitHub/HRI_rmfw" ## Local Wsl
+    file_storage_path = base_path
+    output_path = file.path(base_path, "Manuscript_files/figures")
+    
+  }else{
+    
+    base_path = "C:/users/msamant/Documents/GitHub/HRI_rmfw" ## Local windows
+    file_storage_path = base_path
+    output_path = file.path(base_path, "Manuscript_files/figures")
+  }
+  
+}
+
+
+
 
 ############################################
 ### Plot the condition for negative Cmfw ###
@@ -15,7 +35,7 @@ output_path = "Manuscript_files/figures"
 # Locus 2 is male biased
 
 npoints = 10000
-rho = seq(0,2, length=npoints)
+rho = seq(-1,1, length=npoints)
 
 # We assume that both loci are at the same diversity pq/2
 l1 = 0.01 # Diagonal element 1 of L
@@ -26,20 +46,20 @@ am = 0.01 # effect size in males in locus 2
 
 maxD = sqrt(l1*l2) # Maximum theoretical limit for D
 
-D12 = -(1-rho)*(l1*af/am + l2*am/af)/((1-rho)^2 + 1) # Theoretical condition for negative Cmfw (Equation 16)
+D12 = -(rho)*(l1*af/am + l2*am/af)/((rho)^2 + 1) # Theoretical condition for negative Cmfw (Equation 16)
 
 # Identify points which correspond to either SA or SC selection and also lie within the bounds for D12
-SA_rho = which(rho<1&D12>-maxD)
-SC_rho = which(rho>1&D12<maxD)
+SA_rho = which(rho<0&D12>-maxD)
+SC_rho = which(rho>0&D12<maxD)
 
 pdf(file.path(output_path,"Cmfw_negative_condition.pdf"), onefile = FALSE, w = 5, h = 5)
 
-plot(D12 ~ rho, cex = 0.00001, xlab = expression(rho), ylab = expression(D[12]))
-polygon(x = c(rho[SA_rho], 1), y = c(D12[SA_rho], -maxD), col = "blue", density = 20, lty = 4)
-polygon(x = c(rho[SC_rho], 1), y = c(D12[SC_rho], maxD), col = "red", density = 20, lty = 4)
+plot(D12 ~ rho, cex = 0.00001, xlab = expression("SA selection" %<-% rho %->% "SC selection"), ylab = expression(D[12]))
+polygon(x = c(rho[SA_rho], 0), y = c(D12[SA_rho], maxD), col = "blue", density = 20, lty = 4)
+polygon(x = c(rho[SC_rho], 0), y = c(D12[SC_rho], -maxD), col = "red", density = 20, lty = 4)
 abline(-maxD, 0, lty = 2, lwd = 2)
 abline(maxD, 0, lty = 2, lwd = 2)
-abline(v=1, lty = 1, lwd = 1, col = "grey")
+abline(v=0, lty = 1, lwd = 1, col = "grey")
 abline(h=0, lty = 1, lwd = 1, col = "grey")
 
 points(D12 ~ rho, cex = 0.00001, xlab = expression(rho), ylab = expression(D[12]))
@@ -48,7 +68,7 @@ points(D12 ~ rho, cex = 0.00001, xlab = expression(rho), ylab = expression(D[12]
 
 # plot two example points to be explored in more detail below
 D_examples = c(-0.005, 0.005)
-rho_examples = c(0.8, 1.2)
+rho_examples = c(0.2, -0.2)
 points(y=D_examples, x=rho_examples, pch = 16)
 dev.off()
 
@@ -72,8 +92,8 @@ geometric_plots_rmf = function(l1=l1, l2=l2, # genetic diversities at the two lo
 
 # Construct the sex-specific alphas
 
-alpha_f = c(af, (1-rho)*am)
-alpha_m = c((1-rho)*af, am)
+alpha_f = c(af, (rho)*am)
+alpha_m = c((rho)*af, am)
 
 # Construct L
 

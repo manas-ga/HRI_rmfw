@@ -134,7 +134,7 @@ def extract_mutations_genomes(slim_output_path, # Path of the .txt file containi
 
     import random
     # no. of individuals is 0.5 * number of genomes
-    # Note that the genomes in the SLiM output are such that genomes 2*i and 2*i - 1 belong to individual i
+    # Note that the genomes in the SLiM output are such that genomes 2*i and 2*i + 1 belong to individual i
 
     sample_ids = random.sample(range(0, int(len(genome_list)), 2), sample_size)
 
@@ -144,7 +144,7 @@ def extract_mutations_genomes(slim_output_path, # Path of the .txt file containi
         
 
 
-    # Create an empty matrix having dimensions n_individuals*n_genomes to create the "c" matrix
+    # Create an empty matrix having dimensions n_mutations*n_genomes to create the "c" matrix
     c = np.zeros((len(genome_list_sample),n_mutations))
 
 
