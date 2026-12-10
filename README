@@ -39,7 +39,7 @@ This is the main controlling R script that controls the other scripts ("1_FWD_si
 This file uses two command line arguments (NE_R, RHO). 
 
 NE_R is the product of the recombination rate (per base per generation) and the effective population size.
-RHO is the degree of sex-specificity of the effect sizes of new mutations on log fitness. (RHO<1: sexual concordant effects; RHO=1: sex-limited effects; RHO>1: sexually antagonistic effects_
+RHO is the degree of sex-specificity of the effect sizes of new mutations on log fitness. (RHO>0: sexual concordant effects; RHO=0: sex-limited effects; RHO<0: sexually antagonistic effects_
 
 The order is important. For example, to run a simulation with NE_R=0.01 and perfectly sex limited selection on each locus:
 
@@ -56,13 +56,14 @@ A python script that reads the .txt output file generated in the SLiM simulation
 
 ## 3_Extract_genomes.py
 
-A python script that reads the .txt output file generated in the SLiM simulation and selects out only the every genome in the population at the end of the simulation. The output is stored within b_Interim_files/C_matrices (rows are different genomes, columns are different loci)
+A python script that reads the .txt output file generated in the SLiM simulation and selects out only the genetype vector of every genome in the population at the end of the simulation. The output is stored within b_Interim_files/C_matrices (rows are different genomes, columns are different loci)
 
 
 ## 4_analysis_plots.R
 
-Plots figures for the manuscript and stores them in c_Output
+Plots simulation figures for the manuscript using data from Manuscript_files/combined_data (and b_Interim_files/SLiM_outputs only for Figures S6-S8) and stores them in Manuscript_files/figures
 
-## 9_numerical_example
+## 9_numerical_example.R
 
+Code for plotting conditions for negative Cmf in the two locus case (Figure 1) and the geometric examples (Figure 2)
 Plots figures for two-locus numerical examples of the geometric interpretation of Cmfw
