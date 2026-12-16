@@ -95,8 +95,9 @@ make_rmf_plots = function(d, # data
   ### rmf plot ###
   ################
   
-  p_rmf = ggplot(d, aes(y = rmf, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + 
+  p_rmf = ggplot(d, aes(y = rmf, fill = NE_R, x = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
     labs(y = TeX("$r^{(A)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
@@ -112,24 +113,31 @@ make_rmf_plots = function(d, # data
   covmf_lower = min(c(d$covmf, d$covmf_genic, d$covmf - d$covmf_genic))
   covmf_upper = max(c(d$covmf, d$covmf_genic, d$covmf - d$covmf_genic))
   
-  p_covmf_genic = ggplot(d, aes(y = covmf_genic, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + ylim(covmf_lower, covmf_upper) +
+  p_covmf_genic = ggplot(d, aes(y = covmf_genic, fill = NE_R, x = NE_R)) +
+    
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
+    ylim(covmf_lower, covmf_upper) +
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
     labs(y = TeX("$C^{(a)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
-  p_covmf_d = ggplot(d, aes(y = covmf - covmf_genic, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + ylim(covmf_lower, covmf_upper) + 
+  p_covmf_d = ggplot(d, aes(y = covmf - covmf_genic, fill = NE_R, x = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
+    ylim(covmf_lower, covmf_upper) + 
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
     labs(y = TeX("$C^{(d)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
-  p_covmf = ggplot(d, aes(y = covmf, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + ylim(covmf_lower, covmf_upper) +
+  p_covmf = ggplot(d, aes(y = covmf, fill = NE_R, x = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
+    ylim(covmf_lower, covmf_upper) +
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
     labs(y = TeX("$C^{(A)}_{mf,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
@@ -141,23 +149,29 @@ make_rmf_plots = function(d, # data
   female_vA_lower = min(c(d$female_vA, d$female_vA_genic, d$female_vA - d$female_vA_genic))
   female_vA_upper = max(c(d$female_vA, d$female_vA_genic, d$female_vA - d$female_vA_genic))
   
-  p_female_vA_genic = ggplot(d, aes(y = female_vA_genic, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + ylim(female_vA_lower, female_vA_upper) +
+  p_female_vA_genic = ggplot(d, aes(y = female_vA_genic, fill = NE_R, x = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
+    ylim(female_vA_lower, female_vA_upper) +
     geom_boxplot() + 
     labs(y = TeX("$V^{(a)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
-  p_female_vA_d = ggplot(d, aes(y = female_vA - female_vA_genic, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + ylim(female_vA_lower, female_vA_upper) +
+  p_female_vA_d = ggplot(d, aes(y = female_vA - female_vA_genic, fill = NE_R, x = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
+    ylim(female_vA_lower, female_vA_upper) +
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
     labs(y = TeX("$V^{(d)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
-  p_female_vA = ggplot(d, aes(y = female_vA, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + ylim(female_vA_lower, female_vA_upper) +
+  p_female_vA = ggplot(d, aes(y = female_vA, fill = NE_R, x = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
+    ylim(female_vA_lower, female_vA_upper) +
     geom_boxplot() + 
     labs(y = TeX("$V^{(A)}_{f,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
@@ -169,23 +183,29 @@ make_rmf_plots = function(d, # data
   male_vA_lower = min(c(d$male_vA, d$male_vA_genic, d$male_vA - d$male_vA_genic))
   male_vA_upper = max(c(d$male_vA, d$male_vA_genic, d$male_vA - d$male_vA_genic))
   
-  p_male_vA_genic = ggplot(d, aes(y = male_vA_genic, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + ylim(male_vA_lower, male_vA_upper) +
+  p_male_vA_genic = ggplot(d, aes(y = male_vA_genic, fill = NE_R, x = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
+    ylim(male_vA_lower, male_vA_upper) +
     geom_boxplot() + 
     labs(y = TeX("$V^{(a)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
-  p_male_vA_d = ggplot(d, aes(y = male_vA - male_vA_genic, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + ylim(male_vA_lower, male_vA_upper) +
+  p_male_vA_d = ggplot(d, aes(y = male_vA - male_vA_genic, fill = NE_R, x = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
+    ylim(male_vA_lower, male_vA_upper) +
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_boxplot() + 
     labs(y = TeX("$V^{(d)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
     theme(plot.margin = margin(t = 5, r = 30, b = 5, l = 5,                 unit = "pt"))
   
-  p_male_vA = ggplot(d, aes(y = male_vA, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + ylim(male_vA_lower, male_vA_upper) +
+  p_male_vA = ggplot(d, aes(y = male_vA, fill = NE_R, x = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
+    ylim(male_vA_lower, male_vA_upper) +
     geom_boxplot() + 
     labs(y = TeX("$V^{(A)}_{m,w}$"), fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
@@ -195,8 +215,9 @@ make_rmf_plots = function(d, # data
   ### segregating sites ###
   #########################
   
-  p_sites = ggplot(d, aes(y = n_sites_female+n_sites_male, fill = NE_R, x = as.factor(RHO))) +
-    theme_bw() + 
+  p_sites = ggplot(d, aes(y = n_sites_female+n_sites_male, fill = NE_R, x = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
     geom_boxplot() + 
     labs(y = "Number of segregating sites", fill = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) +
     theme(text = element_text(size = font_size)) + theme(legend.position = "bottom") +
@@ -218,8 +239,9 @@ make_rmf_plots = function(d, # data
                     "type" = c(rep("genetic", nrow(d_av)), rep("genic", nrow(d_av))))
   
   
-  p_cmf_med = ggplot(d_av, aes(y = median_cmf, x = RHO, color = NE_R, shape = type, group = NE_R)) +
-    theme_bw() + 
+  p_cmf_med = ggplot(d_av, aes(y = median_cmf, x = NE_R, color = NE_R, shape = type, group = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
     geom_hline(yintercept = 0, linetype = "dashed", col = "grey") +
     geom_point(position = position_dodge(width = 0.1), size = 2) + 
     scale_shape_manual(values = c(4, 17)) +
@@ -244,8 +266,9 @@ make_rmf_plots = function(d, # data
   # Aggregate data for NE, RHO and NE_R
   d_neg = aggregate(covmf ~ NE_R + RHO + NE + SCALE, data = d, FUN = calc_negative_fraction)
   
-  p_neg = ggplot(d_neg, aes(y = covmf, x = RHO, color = NE_R)) +
-    theme_bw() + 
+  p_neg = ggplot(d_neg, aes(y = covmf, x = NE_R, color = NE_R)) +
+    theme_bw() + theme(panel.grid.major.x = element_blank()) +
+    facet_grid(.~as.factor(RHO), switch = "both") + theme(axis.text.x=element_blank(),axis.ticks.x=element_blank()) +
     geom_point(position = position_dodge(width = 0.05), size = 2) +
     theme(text = element_text(size = font_size)) +
     labs(y = TeX("Fraction sims with $r^{(A)}_{mf,w}<0$"), color = TeX("$N_er$"), x = TeX("SA selection $\\leftarrow$ $\\rho$ $\\rightarrow$ SC selection")) + theme(legend.position = "bottom") +
